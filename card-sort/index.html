@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory Card Sort</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* 180 Loadout's own visual world, kept on purpose: one dark theme, mono type, square corners, amber for action, green for done.
+   Layout: a pile of cards on the left, the person's own groups filling the rest; stacked on phones. */
+:root{
+  --bg:#0c0c0c;--card:#151515;--raised:#1f1f1d;--fg:#f0ede8;--muted:#a39d94;--line:rgba(240,237,232,.14);
+  --amber:#f0b429;--green:#6ee7b7;--red:#ff6b6b;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 13.5px/1.45 var(--mono);display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.brand{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+h1{margin:2px 0 0;font-size:19px;font-weight:600;text-wrap:balance}
+.hright{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tabs{display:flex;border:1px solid var(--line)}
+.tabs button{padding:7px 12px;font-size:12px;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--amber);color:var(--bg);font-weight:600}
+.status{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.status.ok{color:var(--green)}.status.warn{color:var(--amber)}.status.bad{color:var(--red)}
+.intro{padding:12px 20px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12.5px;max-width:110ch}
+.intro b{color:var(--fg);font-weight:600}
+.progress{display:flex;gap:14px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.progress .num{font-size:13px;font-variant-numeric:tabular-nums}
+.bar{flex:1;min-width:140px;height:4px;background:var(--raised)}.bar i{display:block;height:100%;background:var(--green);transition:width .2s}
+.btn{display:inline-block;padding:8px 12px;border:1px solid var(--line);font-size:12px;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:rgba(240,237,232,.4)}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:var(--bg)}
+.btn.done{background:var(--green);border-color:var(--green);color:var(--bg)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+main{flex:1;min-height:0;display:grid;grid-template-columns:330px 1fr}
+.pile{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.pilehead{padding:12px 16px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+.label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+input[type=search],input.gname{width:100%;background:var(--raised);border:1px solid var(--line);padding:8px 10px;border-radius:0;font-size:14px}
+.pilelist{flex:1;overflow-y:auto;padding:10px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.pilelist.drop,.group.drop,.newzone.drop{outline:2px dashed var(--amber);outline-offset:-4px}
+.c{display:flex;gap:8px;align-items:center;width:100%;padding:8px 10px;border:1px solid var(--line);background:var(--card);min-height:38px;user-select:none}
+.c:hover{border-color:rgba(240,237,232,.4)}
+.c[aria-pressed="true"]{border-color:var(--amber);background:rgba(240,180,41,.12)}
+.c .n{flex:1;min-width:0;overflow-wrap:anywhere}
+.qty{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+.empty{padding:14px;border:1px dashed var(--line);color:var(--muted);font-size:12.5px}
+.board{overflow-y:auto;padding:14px 16px 24px;min-height:0}
+.selbar{position:sticky;top:-14px;z-index:2;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin:-14px -16px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.selbar .s{font-size:12.5px}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-items:start}
+.group{border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column}
+.group.unnamed{border-color:rgba(240,180,41,.5)}
+.ghead{display:flex;gap:6px;align-items:center;padding:8px;border-bottom:1px solid var(--line)}
+.ghead .count{font-size:11px;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+.gdel{width:28px;height:28px;display:grid;place-items:center;color:var(--muted);flex:none;font-size:16px}
+.gdel:hover{color:var(--red)}
+.gbody{padding:8px;display:flex;flex-direction:column;gap:5px;min-height:46px}
+.gbody .c{min-height:32px;padding:5px 8px;font-size:12.5px;background:var(--raised)}
+.chipx{color:var(--muted);flex:none;width:22px;height:22px;display:grid;place-items:center}
+.chipx:hover{color:var(--fg)}
+.moveto{margin:0 8px 8px;text-align:center;border:1px dashed var(--amber);color:var(--amber);padding:7px;font-size:12px}
+.newzone{border:1px dashed var(--line);min-height:110px;display:grid;place-items:center;text-align:center;padding:16px;color:var(--muted);font-size:12.5px}
+.newzone:hover{color:var(--amber);border-color:var(--amber)}
+.notice{border:1px solid var(--amber);background:rgba(240,180,41,.08);padding:10px 12px;font-size:12.5px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.notice.good{border-color:var(--green);background:rgba(110,231,183,.08)}
+/* Results */
+.results{flex:1;overflow-y:auto;padding:16px 20px 32px;display:none}
+body.showresults main{display:none}body.showresults .results{display:block}body.showresults .progress,body.showresults .intro{display:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:20px}
+.tile{background:var(--bg);padding:12px 14px}.tile b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.tile span{font-size:11px;color:var(--muted)}
+h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:22px 0 8px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--card);position:sticky;top:0}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.agree{display:inline-block;min-width:44px;padding:1px 6px;border:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums}
+.agree.hi{border-color:var(--green);color:var(--green)}.agree.mid{border-color:var(--amber);color:var(--amber)}.agree.lo{border-color:var(--red);color:var(--red)}
+.pill{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border:1px solid var(--line);color:var(--muted)}
+.pill.done{border-color:var(--green);color:var(--green)}
+.rbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.muted{color:var(--muted)}
+@media (max-width:760px){
+  main{grid-template-columns:1fr;grid-template-rows:minmax(0,42%) minmax(0,1fr)}
+  .pile{border-right:0;border-bottom:1px solid var(--line)}
+  header,.intro,.progress{padding-left:16px;padding-right:16px}
+  .groups{grid-template-columns:1fr 1fr}
+}
+@media (max-width:420px){.groups{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="brand">180 Loadout</div><h1>Inventory card sort</h1></div>
+  <div class="hright">
+    <span class="status" id="status">Connecting...</span>
+    <div class="tabs" role="tablist" id="tabs" hidden>
+      <button role="tab" id="tabSort" aria-selected="true" data-a="tab" data-k="sort">My sort</button>
+      <button role="tab" id="tabRes" aria-selected="false" data-a="tab" data-k="results">Results</button>
+    </div>
+  </div>
+</header>
+<div class="intro">Every item starts in one of six groups: <b>Câmaras, Lentes, Som, Tripés, Luzes and Outros</b>. Move anything that's in the wrong place, and <b>rename, add or remove groups</b> until it matches how you'd look for gear when packing for a shoot. There are no right answers. Click cards to select them, then click <b>Move here</b> on a group or <b>+ New group</b>. On a computer you can also drag them. Your sort saves as you go, so you can stop and come back.</div>
+<div class="progress">
+  <span class="num" id="progNum">0 of 0 sorted</span>
+  <div class="bar"><i id="progBar" style="width:0%"></i></div>
+  <button class="btn" data-a="reset">Start over</button>
+  <button class="btn" id="finishBtn" data-a="finish">I'm finished</button>
+</div>
+<main>
+  <section class="pile" aria-label="Cards to sort">
+    <div class="pilehead">
+      <span class="label" id="pileLabel">Cards to sort</span>
+      <input type="search" id="search" placeholder="Search cards" aria-label="Search cards to sort" autocomplete="off">
+    </div>
+    <div class="pilelist" id="pile" data-drop="pile"></div>
+  </section>
+  <section class="board" aria-label="Your groups">
+    <div class="selbar" id="selbar" hidden></div>
+    <div id="finishNote"></div>
+    <div class="groups" id="groups"></div>
+  </section>
+</main>
+<section class="results" id="results" aria-label="Results"></section>
+
+<script>
+"use strict";
+/* Cards: the 180 Loadout inventory with duplicates merged (serial numbers and #1, #2... removed). [id, name, how many the team owns]. */
+const CARDS=[["adam-hall","Adam Hall",1],["adaptador-microsd","Adaptador MicroSD",4],["adaptador-mini-jack-xlr","Adaptador Mini Jack-XLR",2],["adaptador-xlr-jack","Adaptador XLR-Jack",2],["amaran-f22c","Amaran F22c",1],["aputure-60x","Aputure 60X",1],["aputure-600xpro","Aputure 600Xpro",2],["aputure-f10-fresnel","Aputure F10 Fresnel",1],["aputure-mc-4-light-travel-kit","Aputure MC 4-LIGHT TRAVEL KIT",1],["atomos-shogun-7","Atomos Shogun 7\"",1],["atomos-shogun-ii","Atomos Shogun II",1],["audio-technica-at897-shotgun","Audio Technica AT897 Shotgun",2],["avenger-a2030dkit","Avenger A2030Dkit",2],["avenger-a5034","Avenger A5034",1],["b-w-72e-uv-66mm","B+W 72E UV 66mm",1],["bateria-canon","Bateria Canon",5],["bateria-fxlion-li-ion","Bateria FXLION Li-ion",2],["bateria-gimbal-zhiyun","Bateria Gimbal Zhiyun",2],["bateria-powerbank-svs-5200mah","Bateria Powerbank SVS 5200mAh",1],["bateria-smallrig-monitor","Bateria SmallRig Monitor",1],["bateria-sony-a7s-ii","Bateria Sony a7S II",4],["bateria-sony-fx3","Bateria Sony FX3",8],["bateria-sony-fx6","Bateria Sony FX6",3],["bateria-v-mount-grande","Bateria V-Mount Grande",1],["bateria-v-mount-pequena","Bateria V-Mount Pequena",2],["benro-a38fd","Benro A38FD",1],["benro-mach-3-s4pro","Benro Mach 3 S4PRO",1],["blackmagic-monitor","Blackmagic Monitor",1],["canon-20mm-f-2-8","Canon 20mm f/2.8",1],["canon-50mm-f-1-4","Canon 50mm f/1.4",1],["canon-70-200mm-f-2-8","Canon 70-200mm f/2.8",2],["canon-eos-60d","Canon EOS 60D",1],["carregador-baterias-canon","Carregador Baterias Canon",2],["carregador-baterias-cub-fx3","Carregador Baterias CUB FX3",1],["carregador-baterias-fs7ii","Carregador Baterias FS7II",2],["carregador-baterias-fx3","Carregador Baterias FX3",2],["carregador-baterias-sony-a7s-ii","Carregador Baterias Sony a7S II",2],["carregador-baterias-sony-fx6","Carregador Baterias Sony FX6",1],["carregador-fs7ii","Carregador FS7II",1],["carregador-fx3","Carregador FX3",1],["carregador-gimbal-zhiyun","Carregador Gimbal Zhiyun",1],["cartao-microsd-64-gb","Cartão MicroSD 64 GB",1],["cartao-microsd-400-gb","Cartão MicroSD 400 GB",1],["case-de-cartoes","Case de Cartões",4],["case-logic-mochila","Case Logic Mochila",1],["coluna-pequena","Coluna Pequena",1],["commlite-ef-nex","Commlite EF-NEX",1],["cubo-180","Cubo 180",1],["cubo-comercial","Cubo Comercial",1],["delock-91583","Delock 91583",1],["dji-mavic-2-pro","DJI Mavic 2 Pro",1],["dji-mic-2-dmc02","DJI Mic 2 DMC02",1],["dji-mic-2-kit","DJI MIC 2 Kit",1],["dji-mini-4-pro","DJI Mini 4 Pro",1],["e-image-gh06f","E-image GH06F",1],["eos-m4-3","EOS M4/3",1],["extensor-de-perche","Extensor de Perche",1],["fotodiox-pro-led-1000x1024","Fotodiox Pro LED 1000x1024",1],["fujifilm-instax-mini-8","Fujifilm Instax Mini 8",1],["godox-270cs","Godox 270CS",2],["godox-f600bi","Godox F600BI",1],["godox-reflector","Godox Reflector",1],["gopro-hero-11-black","GoPro Hero 11 Black",1],["gopro-hero-12-black","GoPro Hero 12 Black",1],["hama-pl-72mm","Hama PL 72mm",1],["hama-pl-77mm","Hama PL 77mm",1],["hoya-cir-pl-58mm","HOYA CIR-PL 58mm",1],["hoya-hmc-uv-72mm","HOYA HMC UV 72mm",1],["hoya-hmc-uv-77mm","HOYA HMC UV 77mm",2],["hoya-hmv-yv-58mm","HOYA HMV YV 58mm",2],["hoya-mc-uv-77mm","HOYA MC UV 77mm",1],["hoya-nd8-58mm","HOYA ND8 58mm",2],["hoya-pl-77mm","HOYA PL 77mm",1],["hoya-ux-ii-uv-49mm","HOYA UX II UV 49mm",1],["hoya-ux-ii-uv-67mm","HOYA UX II UV 67mm",2],["hoya-ux-ii-uv-77mm","HOYA UX II UV 77mm",2],["hoya-ux-ii-uv-82mm","HOYA UX II UV 82mm",2],["hoya-variable-density-ii-nd-67mm","HOYA Variable Density II ND 67mm",1],["hoya-variable-density-ii-nd-82mm","HOYA Variable Density II ND 82mm",2],["hoya-variable-density-nd-67mm","HOYA Variable Density ND 67mm",1],["insta360-one-x","Insta360 ONE X",1],["jack","Jack",3],["jack-rca","Jack-RCA",2],["jack-xlr-2m","Jack-XLR 2m",1],["k-f-concept-variable-nd-49mm","K&F Concept Variable ND 49mm",1],["kernel-gradual-color-77mm","Kernel Gradual Color 77mm",1],["kernel-pure-variable-nd-58mm","Kernel Pure Variable ND 58mm",1],["kernel-pure-variable-nd-72mm","Kernel Pure Variable ND 72mm",2],["kernel-pure-variable-nd-77mm","Kernel Pure Variable ND 77mm",2],["kit-de-limpeza","Kit de Limpeza",3],["kodak-pixpro-sp360","Kodak PIXPRO SP360",1],["laowa-10mm","Laowa 10mm",1],["leitor-lexar-cf-express-sd","Leitor Lexar CF Express / SD",1],["leitor-sony-cf-express-a","Leitor Sony CF Express-A",1],["leitor-sony-de-cf-express-a","Leitor Sony de CF Express-a",1],["leitor-xqd","Leitor XQD",1],["lowepro-magnum-aw","Lowepro Magnum Aw",1],["lowepro-mochila-pequena-velha","Lowepro Mochila Pequena Velha",1],["lowepro-pro-runner-200-aw","Lowepro Pro Runner 200 AW",1],["lowepro-pro-tactic-350-aw-ii","Lowepro Pro Tactic 350 AW II",1],["lowepro-pro-tatctic-350-aw-ii","Lowepro Pro Tatctic 350 AW II",1],["lowepro-pro-trekker-bp-450-aw-ii","Lowepro Pro Trekker Bp 450 Aw II",1],["manfrotto-755xb","Manfrotto 755XB",2],["manfrotto-1004bac","Manfrotto 1004BAC",1],["manfrotto-mbag80n","Manfrotto MBAG80N",1],["manfrotto-mochila","Manfrotto Mochila",1],["manfrotto-mtpixi-b","Manfrotto MTPIXI-B",1],["manfrotto-mvttwinfa","Manfrotto MVTTWINFA",1],["mantona-mochila-pequena","Mantona Mochila Pequena",1],["marumi-variable-nd-58mm","Marumi Variable ND 58mm",1],["matthews-40x40-floppy-top","Matthews 40x40 Floppy Top",1],["mc-skylight-uv-72mm","MC SKYLIGHT UV 72mm",1],["metabones-ef-e-mount-t","Metabones EF-E Mount T",3],["mini-jack-1m","Mini Jack 1m",1],["mini-jack-curto","Mini Jack Curto",5],["mini-jack-xlr-1-5m","Mini Jack-XLR 1.5m",1],["ngs-coluna","NGS Coluna",1],["panasonic-gh4","Panasonic GH4",1],["pelican-1560-case","Pelican 1560 Case",1],["phottix-variable-nd-multi-coated-72mm","Phottix Variable ND Multi-Coated 72mm",1],["phottix-variable-nd-multi-coated-77mm","Phottix Variable ND Multi-Coated 77mm",1],["protetor-de-vento-branco-boia","Protetor de Vento Branco - Boia",1],["quantuun","Quantuun",1],["ray-ban-meta-glasses","Ray-Ban Meta Glasses",2],["refletores-de-esferovite","Refletores de Esferovite",1],["rode-e-dji-protetores-de-vento-lapelas-x12","Rode e DJI Protetores de Vento Lapelas x12",1],["rode-espuma-wireless","Rode Espuma Wireless",1],["rode-lapela","Rode Lapela",9],["rode-link-kits","Rode Link Kits",3],["rode-perche","Rode Perche",1],["rode-protetor-de-vento-preto","Rode Protetor de Vento Preto",1],["rode-videomic-me","Rode VideoMic Me",1],["rode-videomic-pro","Rode VideoMic Pro",1],["rode-wireless-go-ii-kit","Rode Wireless Go II Kit",1],["rode-wireless-pro-kit","Rode Wireless Pro Kit",1],["sachtler-tripe-system-ace","Sachtler Tripé System Ace",2],["samyang-35mm-f-1-5","Samyang 35mm f/1.5",1],["samyang-85mm-f-1-5","Samyang 85mm f/1.5",1],["shure-espuma","Shure Espuma",1],["shure-sm58","Shure SM58",1],["skylight-uv-58mm","SKYLIGHT UV 58mm",1],["sony-16-35mm-f-2-8","Sony 16-35mm f/2.8",1],["sony-24-70mm-f-2-8","Sony 24-70mm f/2.8",2],["sony-24-105mm-f-4","Sony 24-105mm f/4",1],["sony-24mm-f-1-4","Sony 24mm f/1.4",1],["sony-28-135mm-f-4","Sony 28-135mm f/4",1],["sony-35mm-f-1-4","Sony 35mm f/1.4",1],["sony-55mm-f-1-8","Sony 55mm f/1.8",1],["sony-70-200mm-f-2-8","Sony 70-200mm f/2.8",1],["sony-a7s-ii","Sony a7S II",1],["sony-cf-express-160gb","Sony CF Express 160GB",5],["sony-fx3","Sony FX3",3],["sony-fx3-top-handle","Sony FX3 Top Handle",2],["sony-fx6","Sony FX6",2],["sony-fx6-grip-side","Sony FX6 Grip Side",2],["sony-fx6-monitor","Sony FX6 Monitor",2],["sony-fx6-top-handle","Sony FX6 Top Handle",2],["sony-fx9","Sony FX9",1],["sony-fx9-eye-piece","Sony FX9 Eye Piece",1],["sony-fx9-grip-side","Sony FX9 Grip Side",1],["sony-fx9-monitor","Sony FX9 Monitor",1],["sony-fx9-top-handle","Sony FX9 Top Handle",1],["sony-headphones-x5","Sony Headphones X5",1],["sony-mrw-e90-xqd-sd","Sony MRW-E90 XQD/SD",1],["sony-xqd-120gb","Sony XQD 120GB",2],["tamron-17-50mm-f-2-8","Tamron 17-50mm f/2.8",2],["tiffen-uv-72mm","TIFFEN UV 72mm",1],["tiffen-uv-77mm","TIFFEN UV 77mm",1],["tiffen-uv-protector-77mm","TIFFEN UV Protector 77mm",1],["xlr-6m","XLR 6m",1],["xlr-11m","XLR 11m",1],["xlr-30cm","XLR 30cm",1],["xlr-50cm","XLR 50cm",2],["zeiss-21mm-f-2-8","Zeiss 21mm f/2.8",1],["zeiss-35mm-f-1-4","Zeiss 35mm f/1.4",1],["zeiss-50mm-f-1-4","Zeiss 50mm f/1.4",1],["zeiss-85mm-f-1-4","Zeiss 85mm f/1.4",1],["zhiyun-weebill-s","Zhiyun Weebill-S",1],["zoom-h4n-pro","Zoom H4n Pro",1],["zoom-h6","Zoom H6",1],["zoom-h8","Zoom H8",1]];
+const CARD=new Map(CARDS.map(([id,name,qty])=>[id,{id,name,qty}]));
+/* Starting groups: every card begins in one of these, based on its current 180 Loadout category. People can move cards and rename, add or remove groups. */
+const START={"Câmaras":["canon-eos-60d","fujifilm-instax-mini-8","gopro-hero-11-black","gopro-hero-12-black","insta360-one-x","kodak-pixpro-sp360","panasonic-gh4","ray-ban-meta-glasses","sony-a7s-ii","sony-fx3","sony-fx6","sony-fx9","sony-fx3-top-handle","sony-fx6-grip-side","sony-fx6-monitor","sony-fx6-top-handle","sony-fx9-eye-piece","sony-fx9-grip-side","sony-fx9-monitor","sony-fx9-top-handle","dji-mavic-2-pro","dji-mini-4-pro"],"Lentes":["canon-20mm-f-2-8","canon-50mm-f-1-4","canon-70-200mm-f-2-8","laowa-10mm","samyang-35mm-f-1-5","samyang-85mm-f-1-5","sony-16-35mm-f-2-8","sony-24-70mm-f-2-8","sony-24-105mm-f-4","sony-24mm-f-1-4","sony-28-135mm-f-4","sony-35mm-f-1-4","sony-55mm-f-1-8","sony-70-200mm-f-2-8","tamron-17-50mm-f-2-8","zeiss-21mm-f-2-8","zeiss-35mm-f-1-4","zeiss-50mm-f-1-4","zeiss-85mm-f-1-4","commlite-ef-nex","eos-m4-3","metabones-ef-e-mount-t","b-w-72e-uv-66mm","hama-pl-72mm","hama-pl-77mm","hoya-cir-pl-58mm","hoya-hmc-uv-72mm","hoya-hmc-uv-77mm","hoya-hmv-yv-58mm","hoya-mc-uv-77mm","hoya-nd8-58mm","hoya-pl-77mm","hoya-ux-ii-uv-49mm","hoya-ux-ii-uv-67mm","hoya-ux-ii-uv-77mm","hoya-ux-ii-uv-82mm","hoya-variable-density-ii-nd-67mm","hoya-variable-density-ii-nd-82mm","hoya-variable-density-nd-67mm","k-f-concept-variable-nd-49mm","kernel-gradual-color-77mm","kernel-pure-variable-nd-58mm","kernel-pure-variable-nd-72mm","kernel-pure-variable-nd-77mm","marumi-variable-nd-58mm","mc-skylight-uv-72mm","phottix-variable-nd-multi-coated-72mm","phottix-variable-nd-multi-coated-77mm","skylight-uv-58mm","tiffen-uv-72mm","tiffen-uv-77mm","tiffen-uv-protector-77mm"],"Som":["zoom-h4n-pro","zoom-h6","zoom-h8","audio-technica-at897-shotgun","dji-mic-2-dmc02","rode-videomic-me","rode-videomic-pro","shure-sm58","dji-mic-2-kit","rode-lapela","rode-link-kits","rode-wireless-go-ii-kit","rode-wireless-pro-kit","rode-perche","coluna-pequena","cubo-180","cubo-comercial","extensor-de-perche","ngs-coluna","protetor-de-vento-branco-boia","rode-e-dji-protetores-de-vento-lapelas-x12","rode-espuma-wireless","rode-protetor-de-vento-preto","shure-espuma","sony-headphones-x5","adaptador-mini-jack-xlr","adaptador-xlr-jack","jack","jack-rca","jack-xlr-2m","mini-jack-1m","mini-jack-curto","mini-jack-xlr-1-5m","xlr-6m","xlr-11m","xlr-30cm","xlr-50cm"],"Tripés":["benro-a38fd","benro-mach-3-s4pro","e-image-gh06f","manfrotto-755xb","manfrotto-mbag80n","manfrotto-mtpixi-b","manfrotto-mvttwinfa","sachtler-tripe-system-ace","adam-hall","avenger-a2030dkit","avenger-a5034","manfrotto-1004bac","quantuun"],"Luzes":["amaran-f22c","aputure-60x","aputure-600xpro","aputure-f10-fresnel","fotodiox-pro-led-1000x1024","godox-270cs","godox-f600bi","aputure-mc-4-light-travel-kit","matthews-40x40-floppy-top","godox-reflector","refletores-de-esferovite"],"Outros":["zhiyun-weebill-s","atomos-shogun-7","atomos-shogun-ii","blackmagic-monitor","bateria-canon","bateria-fxlion-li-ion","bateria-gimbal-zhiyun","bateria-powerbank-svs-5200mah","bateria-smallrig-monitor","bateria-sony-a7s-ii","bateria-sony-fx3","bateria-sony-fx6","bateria-v-mount-grande","bateria-v-mount-pequena","carregador-baterias-canon","carregador-baterias-cub-fx3","carregador-baterias-fs7ii","carregador-baterias-fx3","carregador-baterias-sony-a7s-ii","carregador-baterias-sony-fx6","carregador-fs7ii","carregador-fx3","carregador-gimbal-zhiyun","adaptador-microsd","cartao-microsd-64-gb","cartao-microsd-400-gb","sony-cf-express-160gb","sony-xqd-120gb","delock-91583","leitor-lexar-cf-express-sd","leitor-sony-cf-express-a","leitor-sony-de-cf-express-a","leitor-xqd","sony-mrw-e90-xqd-sd","case-de-cartoes","case-logic-mochila","lowepro-magnum-aw","lowepro-mochila-pequena-velha","lowepro-pro-runner-200-aw","lowepro-pro-tactic-350-aw-ii","lowepro-pro-tatctic-350-aw-ii","lowepro-pro-trekker-bp-450-aw-ii","manfrotto-mochila","mantona-mochila-pequena","pelican-1560-case","kit-de-limpeza"]};
+const START_OF=new Map(Object.entries(START).flatMap(([label,ids])=>ids.map(id=>[id,label])));
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gid=()=>"g"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- State ---------- */
+// One sort per person, saved at sorts/<their id>. Cards are shown in a random order per person, so the list order doesn't steer anyone.
+const byName=(a,b)=>CARD.get(a).name.localeCompare(CARD.get(b).name,undefined,{numeric:true});
+const startId=label=>"start-"+norm(label).replace(/[^a-z0-9]+/g,"-");
+const startGroups=()=>Object.entries(START).map(([label,ids])=>({id:startId(label),label,cards:ids.filter(id=>CARD.has(id)).sort(byName)}));
+// A card counts as moved when it's no longer in the group it started in. Renaming a group doesn't move its cards.
+const movedCount=groups=>{let n=0;for(const g of groups||[])for(const id of g.cards||[])if(START_OF.has(id)&&g.id!==startId(START_OF.get(id)))n++;return n};
+let S={groups:startGroups(),order:shuffle(CARDS.map(c=>c[0])),done:false,startedAt:new Date().toISOString(),finishedAt:null};
+const sel=new Set();
+let db=null,user=null,uid=null,ref=null,saveMode="none",query="",pendingFinish=false;
+const placed=()=>{const m=new Map();S.groups.forEach(g=>g.cards.forEach(id=>m.set(id,g.id)));return m};
+const unsorted=()=>{const p=placed();return S.order.filter(id=>!p.has(id))};
+
+/* ---------- Saving ---------- */
+// One write at a time, coalesced: edits during a save are written right after it.
+let saveTimer=null,saving=false,dirty=false;
+function setStatus(t,cls){const el=$("#status");el.textContent=t;el.className="status"+(cls?" "+cls:"")}
+function scheduleSave(){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(flush,700);if(saveMode!=="none")setStatus("Saving...","")}
+async function flush(){
+  if(saving||!dirty)return;saving=true;dirty=false;
+  const body={groups:S.groups.map(g=>({id:g.id,label:g.label||"",cards:[...g.cards]})),order:S.order,done:S.done,startedAt:S.startedAt,finishedAt:S.finishedAt,updatedAt:new Date().toISOString(),v:1};
+  try{
+    if(saveMode==="db")await ref.set(body);
+    else if(saveMode==="local"){try{localStorage.setItem("cardsort.local",JSON.stringify(body))}catch(_){}}
+    if(saveMode==="db")setStatus("Saved","ok");else if(saveMode==="local")setStatus("Saved on this device only","warn");
+  }catch(e){
+    dirty=true;
+    if(e&&e.code==="invalid_argument"){saveMode="none";setStatus("Can't save: ask the owner for Contributor access","bad")}
+    else setStatus("Not saved yet, retrying...","warn");
+    if(saveMode!=="none")setTimeout(flush,4000);
+  }finally{saving=false;if(dirty&&saveMode!=="none")setTimeout(flush,300)}
+}
+function restore(d){
+  if(!d||!Array.isArray(d.groups))return;
+  const seen=new Set();
+  const groups=d.groups.map(g=>({id:String(g.id||gid()),label:String(g.label||""),cards:(Array.isArray(g.cards)?g.cards:[]).filter(id=>CARD.has(id)&&!seen.has(id)&&seen.add(id))}));
+  const known=(Array.isArray(d.order)?d.order:[]).filter(id=>CARD.has(id));
+  const order=[...new Set(known),...shuffle(CARDS.map(c=>c[0]).filter(id=>!known.includes(id)))];
+  S={groups,order,done:!!d.done,startedAt:d.startedAt||S.startedAt,finishedAt:d.finishedAt||null};
+}
+
+/* ---------- Moving cards ---------- */
+function moveTo(ids,groupId){
+  ids=[...ids].filter(id=>CARD.has(id));if(!ids.length)return;
+  S.groups.forEach(g=>{g.cards=g.cards.filter(id=>!ids.includes(id))});
+  if(groupId){const g=S.groups.find(x=>x.id===groupId);if(g)g.cards.push(...ids)}
+  sel.clear();S.done=S.done&&unsorted().length===0;changed();
+}
+function newGroup(ids){
+  const g={id:gid(),label:"",cards:[]};S.groups.push(g);
+  if(ids&&ids.length)moveTo(ids,g.id);else changed();
+  requestAnimationFrame(()=>{const el=document.querySelector(`[data-gname="${g.id}"]`);if(el)el.focus()});
+}
+function changed(){render();scheduleSave()}
+
+/* ---------- Rendering ---------- */
+function cardBtn(id,inGroup){
+  const c=CARD.get(id),on=sel.has(id);
+  return `<div class="c" role="button" tabindex="0" draggable="true" data-card="${id}" aria-pressed="${on}"><span class="n">${esc(c.name)}</span>${c.qty>1?`<span class="qty" title="The team owns ${c.qty}">×${c.qty}</span>`:""}${inGroup?`<button class="chipx" data-a="unplace" data-card="${id}" aria-label="Put ${esc(c.name)} back in the pile">&times;</button>`:""}</div>`;
+}
+function render(){
+  const left=unsorted(),total=CARDS.length,done=total-left.length;
+  const mv=movedCount(S.groups);
+  $("#progNum").textContent=`${done} of ${total} cards in ${S.groups.length} group${S.groups.length===1?"":"s"} · ${mv} moved from the starting groups`;
+  $("#progBar").style.width=(done/total*100)+"%";
+  const fb=$("#finishBtn");fb.className="btn"+(S.done?" done":left.length===0?" primary":"");fb.textContent=S.done?"Finished ✓":"I'm finished";
+  const q=norm(query),shown=q?left.filter(id=>norm(CARD.get(id).name).includes(q)):left;
+  $("#pileLabel").textContent=`Cards to sort (${left.length})`;
+  $("#pile").innerHTML=shown.map(id=>cardBtn(id,false)).join("")||`<div class="empty">${left.length?"No cards match your search.":"Every card is in a group. Cards you take out of a group, or from a group you remove, wait here."}</div>`;
+  const n=sel.size;
+  const sb=$("#selbar");sb.hidden=!n;
+  sb.innerHTML=n?`<span class="s">${n} card${n===1?"":"s"} selected</span><button class="btn primary" data-a="newgroup">+ New group with ${n===1?"it":"them"}</button><button class="btn" data-a="clearsel">Clear selection</button>`:"";
+  $("#groups").innerHTML=S.groups.map(g=>`<div class="group ${g.label.trim()?"":"unnamed"}" data-drop="${g.id}">
+    <div class="ghead"><input class="gname" data-gname="${g.id}" id="gname-${g.id}" value="${esc(g.label)}" placeholder="Name this group" aria-label="Group name"><span class="count">${g.cards.length}</span><button class="gdel" data-a="delgroup" data-k="${g.id}" aria-label="Remove group ${esc(g.label)}; its cards go back to the pile" title="Remove group (cards go back to the pile)">&times;</button></div>
+    <div class="gbody">${g.cards.map(id=>cardBtn(id,true)).join("")||`<span class="muted" style="font-size:12px">Empty. Move cards here.</span>`}</div>
+    ${n?`<button class="moveto" data-a="moveto" data-k="${g.id}">Move ${n} here</button>`:""}
+  </div>`).join("")+`<button class="newzone" data-a="newgroup" data-drop="new">+ New group${n?` with ${n} selected`:""}<br><span style="font-size:11px">or drop cards here</span></button>`;
+}
+
+/* ---------- Finishing ---------- */
+function finish(force){
+  const left=unsorted().length,unnamed=S.groups.filter(g=>g.cards.length&&!g.label.trim()).length;
+  const note=$("#finishNote");
+  if(!force&&(left||unnamed)){
+    const parts=[];if(left)parts.push(`${left} card${left===1?" is":"s are"} still in the pile`);if(unnamed)parts.push(`${unnamed} group${unnamed===1?" has":"s have"} no name`);
+    note.innerHTML=`<div class="notice"><span>${parts.join(" and ")}. Cards left in the pile count as "not sure".</span><button class="btn" data-a="finishforce">Finish anyway</button><button class="btn" data-a="dismiss">Keep sorting</button></div>`;return;
+  }
+  S.done=true;S.finishedAt=new Date().toISOString();
+  note.innerHTML=`<div class="notice good"><span>Thanks, your sort is saved as finished. You can still change it any time.</span><button class="btn" data-a="dismiss">Close</button></div>`;
+  changed();
+}
+
+/* ---------- Events ---------- */
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-a]");
+  if(a){
+    const k=a.dataset.k;
+    switch(a.dataset.a){
+      case"unplace":e.stopPropagation();moveTo([a.dataset.card],null);return;
+      case"moveto":moveTo(sel,k);return;
+      case"newgroup":newGroup([...sel]);return;
+      case"clearsel":sel.clear();render();return;
+      case"delgroup":{const g=S.groups.find(x=>x.id===k);S.groups=S.groups.filter(x=>x.id!==k);if(g&&g.cards.length)S.done=false;changed();return}
+      case"reset":$("#finishNote").innerHTML=`<div class="notice"><span>Put every card back in the six starting groups? Your changes will be lost.</span><button class="btn" data-a="resetyes">Start over</button><button class="btn" data-a="dismiss">Cancel</button></div>`;return;
+      case"resetyes":S.groups=startGroups();S.done=false;S.finishedAt=null;sel.clear();$("#finishNote").innerHTML="";changed();return;
+      case"finish":finish(false);return;
+      case"finishforce":finish(true);return;
+      case"dismiss":$("#finishNote").innerHTML="";return;
+      case"tab":showTab(k);return;
+      case"copycsv":copyCsv(a);return;
+      case"onlydone":return;
+    }
+  }
+  const c=e.target.closest("[data-card]");
+  if(c){const id=c.dataset.card;sel.has(id)?sel.delete(id):sel.add(id);render()}
+});
+document.addEventListener("keydown",e=>{
+  const c=e.target.closest&&e.target.closest(".c[data-card]");
+  if(c&&(e.key==="Enter"||e.key===" ")&&e.target===c){e.preventDefault();c.click()}
+});
+document.addEventListener("input",e=>{
+  if(e.target.id==="search"){query=e.target.value;render();$("#search").focus();return}
+  const gidv=e.target.dataset.gname;
+  if(gidv){const g=S.groups.find(x=>x.id===gidv);if(g){g.label=e.target.value.slice(0,60);e.target.closest(".group").classList.toggle("unnamed",!g.label.trim());scheduleSave()}}
+});
+// Drag and drop (computers): dragging a selected card moves the whole selection.
+let dragIds=[];
+document.addEventListener("dragstart",e=>{
+  const c=e.target.closest&&e.target.closest("[data-card]");if(!c)return;
+  const id=c.dataset.card;dragIds=sel.has(id)?[...sel]:[id];
+  e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragIds.join(","))}catch(_){}
+});
+const dropTarget=e=>e.target.closest&&e.target.closest("[data-drop]");
+document.addEventListener("dragover",e=>{const t=dropTarget(e);if(t&&dragIds.length){e.preventDefault();document.querySelectorAll(".drop").forEach(x=>x!==t&&x.classList.remove("drop"));t.classList.add("drop")}});
+document.addEventListener("dragleave",e=>{const t=dropTarget(e);if(t&&!t.contains(e.relatedTarget))t.classList.remove("drop")});
+document.addEventListener("drop",e=>{
+  const t=dropTarget(e);if(!t||!dragIds.length)return;e.preventDefault();
+  const where=t.dataset.drop,ids=dragIds;dragIds=[];document.querySelectorAll(".drop").forEach(x=>x.classList.remove("drop"));
+  if(where==="pile")moveTo(ids,null);else if(where==="new")newGroup(ids);else moveTo(ids,where);
+});
+document.addEventListener("dragend",()=>{dragIds=[];document.querySelectorAll(".drop").forEach(x=>x.classList.remove("drop"))});
+
+/* ---------- Results (owner and editors) ---------- */
+let RES={docs:[],names:{},onlyDone:false,sub:null};
+function showTab(k){
+  document.body.classList.toggle("showresults",k==="results");
+  $("#tabSort").setAttribute("aria-selected",String(k!=="results"));$("#tabRes").setAttribute("aria-selected",String(k==="results"));
+  if(k==="results"&&!RES.sub)subscribeResults();
+  renderResults();
+}
+function subscribeResults(){
+  $("#results").innerHTML=`<div class="empty">Loading everyone's sorts...</div>`;
+  const timer=setTimeout(()=>{if(!RES.docs.length)$("#results").innerHTML=`<div class="empty">The results can't be reached yet. They'll appear here as soon as the connection answers.</div>`},10000);
+  RES.sub=db.collection("sorts").onSnapshot(async snap=>{
+    clearTimeout(timer);
+    RES.docs=snap.docs.map(d=>({id:d.id,...d.data()}));
+    try{const ps=await user.profiles(RES.docs.map(d=>d.id));RES.names={};RES.docs.forEach(d=>{RES.names[d.id]=(ps[d.id]&&ps[d.id].name)||"Someone"})}catch(_){}
+    renderResults();
+  },()=>{clearTimeout(timer);$("#results").innerHTML=`<div class="empty">The results couldn't be loaded. Reload the page to try again.</div>`});
+}
+function analyse(){
+  const docs=RES.docs.filter(d=>!RES.onlyDone||d.done);
+  const labelStats=new Map(); // normalized label -> {spellings Map, people Set, placements}
+  const cardStats=new Map(CARDS.map(([id])=>[id,new Map()])); // card -> normalized label -> count
+  const placedBy=new Map(CARDS.map(([id])=>[id,0]));
+  for(const d of docs){
+    for(const g of d.groups||[]){
+      const key=norm(g.label)||"(no name)";
+      if(!labelStats.has(key))labelStats.set(key,{spell:new Map(),people:new Set(),placements:0});
+      const L=labelStats.get(key);L.spell.set(g.label||"(no name)",(L.spell.get(g.label||"(no name)")||0)+1);L.people.add(d.id);
+      for(const id of g.cards||[]){if(!cardStats.has(id))continue;L.placements++;const m=cardStats.get(id);m.set(key,(m.get(key)||0)+1);placedBy.set(id,placedBy.get(id)+1)}
+    }
+  }
+  const display=key=>{const L=labelStats.get(key);if(!L)return key;return [...L.spell].sort((a,b)=>b[1]-a[1])[0][0]};
+  const labels=[...labelStats].map(([key,L])=>({key,name:display(key),people:L.people.size,placements:L.placements})).sort((a,b)=>b.people-a.people||b.placements-a.placements);
+  const cards=CARDS.map(([id,name])=>{const m=[...cardStats.get(id)].sort((a,b)=>b[1]-a[1]),n=placedBy.get(id);return{id,name,n,top:m[0]?display(m[0][0]):"",topN:m[0]?m[0][1]:0,second:m[1]?display(m[1][0]):"",secondN:m[1]?m[1][1]:0,agree:n?m[0][1]/n:0}});
+  return{docs,labels,cards};
+}
+function renderResults(){
+  if(!document.body.classList.contains("showresults")||!RES.sub)return;
+  const {docs,labels,cards}=analyse();
+  const finished=RES.docs.filter(d=>d.done).length;
+  const agreed=cards.filter(c=>c.n>=2&&c.agree>=.7).length,contested=cards.filter(c=>c.n>=2&&c.agree<.5).length;
+  const pct=x=>Math.round(x*100)+"%",cls=x=>x>=.7?"hi":x>=.5?"mid":"lo";
+  const people=[...RES.docs].sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));
+  const sortedCount=d=>new Set((d.groups||[]).flatMap(g=>g.cards||[])).size;
+  const byAgree=[...cards].sort((a,b)=>(b.n?1:0)-(a.n?1:0)||a.agree-b.agree||a.name.localeCompare(b.name));
+  $("#results").innerHTML=`
+  <div class="tiles">
+    <div class="tile"><b>${RES.docs.length}</b><span>people started</span></div>
+    <div class="tile"><b>${finished}</b><span>finished</span></div>
+    <div class="tile"><b>${labels.length}</b><span>different group names</span></div>
+    <div class="tile"><b>${agreed}</b><span>cards with strong agreement (70%+)</span></div>
+    <div class="tile"><b>${contested}</b><span>contested cards (under 50%)</span></div>
+  </div>
+  <div class="rbar">
+    <label style="display:flex;gap:6px;align-items:center;font-size:12.5px"><input type="checkbox" id="onlyDone" ${RES.onlyDone?"checked":""}> Only finished sorts</label>
+    <button class="btn" data-a="copycsv">Copy all results as CSV</button>
+    <span class="muted" style="font-size:12px">Group names are matched ignoring capitals and accents.</span>
+  </div>
+  ${docs.length?"":`<div class="empty">No sorts ${RES.onlyDone?"finished":"started"} yet. Share this page with the team as Contributors, then check back.</div>`}
+  <h2>People</h2>
+  <div class="tablewrap"><table><thead><tr><th>Person</th><th>Status</th><th>Cards sorted</th><th>Groups</th><th>Cards moved</th><th>Last change</th></tr></thead><tbody>
+  ${people.map(d=>`<tr><td>${esc(RES.names[d.id]||"Someone")}</td><td>${d.done?'<span class="pill done">Finished</span>':'<span class="pill">In progress</span>'}</td><td class="num">${sortedCount(d)} / ${CARDS.length}</td><td class="num">${(d.groups||[]).length}</td><td class="num">${movedCount(d.groups)}</td><td class="num">${d.updatedAt?new Date(d.updatedAt).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):""}</td></tr>`).join("")||`<tr><td colspan="6" class="muted">Nobody yet.</td></tr>`}
+  </tbody></table></div>
+  <h2>Group names used</h2>
+  <div class="tablewrap"><table><thead><tr><th>Group name</th><th>People who used it</th><th>Cards placed in it</th></tr></thead><tbody>
+  ${labels.map(l=>`<tr><td>${esc(l.name)}</td><td class="num">${l.people}</td><td class="num">${l.placements}</td></tr>`).join("")||`<tr><td colspan="3" class="muted">None yet.</td></tr>`}
+  </tbody></table></div>
+  <h2>Cards, least agreement first</h2>
+  <div class="tablewrap"><table><thead><tr><th>Card</th><th>Most common group</th><th>Agreement</th><th>Runner-up</th><th>Sorted by</th></tr></thead><tbody>
+  ${byAgree.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.n?esc(c.top):'<span class="muted">Not sorted yet</span>'}</td><td>${c.n?`<span class="agree ${cls(c.agree)}">${pct(c.agree)}</span>`:""}</td><td>${c.second?`${esc(c.second)} <span class="muted">(${c.secondN})</span>`:""}</td><td class="num">${c.n}</td></tr>`).join("")}
+  </tbody></table></div>`;
+  const od=$("#onlyDone");if(od)od.onchange=()=>{RES.onlyDone=od.checked;renderResults()};
+}
+async function copyCsv(btn){
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const rows=[["person","finished","group","card","quantity"]];
+  for(const d of RES.docs.filter(x=>!RES.onlyDone||x.done)){
+    const placed=new Set();
+    for(const g of d.groups||[])for(const id of g.cards||[]){const c=CARD.get(id);if(!c)continue;placed.add(id);rows.push([RES.names[d.id]||"Someone",d.done?"yes":"no",g.label||"(no name)",c.name,c.qty])}
+    for(const [id,name,qty] of CARDS)if(!placed.has(id))rows.push([RES.names[d.id]||"Someone",d.done?"yes":"no","(not sorted)",name,qty]);
+  }
+  const text=rows.map(r=>r.map(q).join(",")).join("\n");
+  try{await navigator.clipboard.writeText(text);btn.textContent="Copied "+(rows.length-1)+" rows"}catch(_){btn.textContent="Copy failed: your browser blocked the clipboard"}
+  setTimeout(()=>{btn.textContent="Copy all results as CSV"},3000);
+}
+
+/* ---------- Start ---------- */
+render();
+(async()=>{
+  const use=window.claude&&window.claude.use?n=>window.claude.use(n):async()=>null;
+  [db,user]=await Promise.all([use("db"),use("user")]);
+  uid=user?await user.id():null;
+  if(db&&uid){
+    ref=db.doc("sorts/"+uid);
+    setStatus("Loading your sort...","");
+    const t=setTimeout(()=>setStatus("Your saved sort can't be reached yet. Keep going, it will save once connected.","warn"),10000);
+    try{
+      const snap=await ref.get();clearTimeout(t);
+      if(snap.exists)restore(snap.data());
+      saveMode="db";setStatus(snap.exists?"Saved":"Ready. Your sort saves as you go.","ok");render();
+    }catch(e){clearTimeout(t);saveMode="db";setStatus("Couldn't load a saved sort. New changes will still save.","warn")}
+    if(user.canEdit&&user.canEdit()){$("#tabs").hidden=false}
+  }else{
+    try{const v=JSON.parse(localStorage.getItem("cardsort.local")||"null");if(v)restore(v)}catch(_){}
+    saveMode="local";setStatus("Your account can't save to this page, so this sort stays on this device only. Ask the page's owner for access.","warn");render();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+# 180 Loadout
+
+Web app for an audiovisual production company. Teams reserve gear for a production, check it out with a checklist, and confirm every item when they return.
+
+## Files
+- `index.html`: the current app, originally `180_loadout_test.html`. It is one self-contained file. Always edit this file instead of creating a new one.
+- `card-sort/index.html`: a separate open card-sort page for regrouping the inventory, published as the claude.ai artifact "Inventory Card Sort" (slug `4a27663c-9a80-49a5-a000-b597b5bc503c`). It has 181 cards, which are the active inventory with duplicates merged. Every sort starts from six groups (Câmaras, Lentes, Som, Tripés, Luzes, Outros), filled using each item's current category. People can move cards and rename, add or remove groups, and "Start over" restores the six groups. "Cards moved" counts cards no longer in their starting group; renaming a group doesn't count. Shared by public link, only members of the user's claude.ai organization (or emailed Editors when there's no public link) can save. A Supabase version for outside people was started and then dropped. Each person's sort is saved in the artifact's database at `sorts/<their id>`. People write only their own sort, and only the owner and editors can read everyone's sorts or see the Results tab. It doesn't touch Supabase. Read results with the artifact database tools.
+- `SQL/`: every SQL file goes in this folder, including new ones. Name new files `180_loadout_NNN_short_name.sql`, numbered in the order they must be run.
+- `SQL/180_loadout_replace_database.sql`: the database setup that has already been run. Do NOT run it again, because it permanently deletes all data and re-imports the inventory. Use it only as a reference for the schema, and make future database changes in new, separate SQL files.
+- `SQL/180_loadout_011_delete_project.sql`: adds `delete_project(p_project_id)`, used by the "Delete project" button. It is safe to re-run. System check shows "Delete project".
+- `SQL/180_loadout_010_add_gear_to_out_project.sql`: adds `add_project_gear(p_project_id, p_gear_ids)`. For a project that is out or partly returned, it adds items as checked out now, all or nothing. An item that was returned from the same project goes back out. It is safe to re-run. The "Add gear" button on out projects needs it. System check shows "Add gear to an out project".
+- `SQL/180_loadout_009_remove_microsd_adapters.sql`: deletes the 4 MicroSD adapters, retiring instead any that appear in a booking or issue, and removes them from `gear_links`. It is safe to re-run. Run it before re-running 007, which no longer offers the adapter and offers "Kit de Limpeza" (cleaning kit) with every camera.
+- `SQL/180_loadout_008_generic_names.sql`: renames 72 items to plain, brand-free English names and keeps each old name in its notes ("Previously: ..."). Covers SD cards (SD Card 120GB, 160GB and 330GB), MicroSD cards and adapters, ND filters (ND Filter <size>mm), EF-E adapters (Metabones and Commlite merged), batteries (Battery FX3, Battery FX6 / FX9, Battery a7S II, Battery 60D, and so on) and chargers (Charger FX3 and the like, with duplicates merged). It also retires the second 120GB card and adds two SD Card 330GB. It is safe to re-run. Run it before re-running 007.
+- `SQL/180_loadout_007_gear_links.sql`: creates and fills `gear_links` (camera and lens accessories with default counts) and `lens_filters` (each lens's filter thread size in mm), which the step-by-step booking picker reads. Re-running it replaces both tables' contents with the file's list, so edit the file and re-run it to change the rules. The public key can only read them.
+- `SQL/180_loadout_006_inventory_faults_to_issues.sql`: a one-time data fix. For each item marked faulty or in maintenance with no open issue (9 items from the original inventory), it files an open "Fault" issue. The description is the item's note, it's reported by "Inventory import", and it's dated when the item was added. The trigger then sets all of them to faulty. It is safe to re-run, because items with an open issue are skipped.
+- `SQL/180_loadout_005_issue_photos.sql`: creates the public Storage bucket `issue-photos` (images only, 3 MB max) and its rules: the public key can view and add photos, can never replace them, and can delete them only after 6 months. It also adds `expired_issue_photos()` and updates `save_return` to accept photos. It is safe to re-run and deletes nothing. System check shows "Photo storage".
+- `SQL/180_loadout_004_undo_checkout.sql`: adds `undo_checkout`. It is safe to re-run and deletes nothing. The Undo check-out button needs it. System check shows "Undo check-out".
+- `SQL/180_loadout_003_item_notes.sql`: adds `checkout_note` and `return_note` to `project_gear`, adds `save_checkout`, and updates `save_return` to store notes. It is safe to re-run and deletes nothing. Check-out needs it. System check shows "Check-out save" and "Item notes".
+- `SQL/180_loadout_002_atomic_saves.sql`: adds `save_booking` and `save_return`, and makes `available_gear` use Lisbon dates. It is safe to re-run and deletes nothing. The app needs it for booking and returns. Whether it has been run yet: check with the in-app System check ("Booking save" and "Return save" lines).
+
+## Current state
+- The database has been replaced in the team's existing Supabase project, "180-load-out" (id `xrxxeibhqmsudackrnty`).
+- Claude has a Supabase connector to that project, connected on 2026-11-05. It can run SQL itself, but only after describing what the change does and getting the user's yes. Every change is still written to a numbered file in `SQL/` first. Never run `180_loadout_replace_database.sql`. File 010 was applied this way.
+- The app is connected through direct Supabase REST calls. The URL and publishable key are at the top of the script in `index.html`.
+- The user confirmed the downloaded file connects. Claude's built-in preview blocks Supabase, so test by opening the file in a browser.
+- On 2026-11-05, Claude tested against the real database: booking, rolled-back double bookings and edits, check-out with notes, undo check-out (including the refusal after a partial return), partial and final returns with notes, damage issues, Book again, the overdue banner, and a photo upload, which confirmed the public key cannot delete, overwrite, or replace photos and that non-images are rejected. All passed. A later real test of the step-by-step picker booked an FX3 and a Sony 24-70mm with accessory counters and an ND. It confirmed the 9 right units were reserved, that editing turns them back into counters, and that changing counters keeps the project's own units. That left cancelled test project 7. Not tested for real: a "missing" return, photos on a damaged return, the 30-minute undo expiry, the 6-month photo deletion, and tapping through the screens on a phone.
+- Afterwards the user deleted all projects in Supabase, which also removed every reservation and issue report through the links between tables. The database now has no projects, and its only issues are the 9 open Fault issues from file 006. One leftover test photo, `568/1793888253048-n7ioaba3.jpg`, is still in the `issue-photos` bucket with no issue pointing to it. Test data goes into the real database. For future cleanups, offer a SQL file that removes test projects by name instead of emptying tables.
+
+## Product decisions
+- No accounts or logins. The person creating a project types their name into `responsible_name`.
+- Keep the inventory as it is for now, including possible duplicates. These will be fixed later.
+- Serial numbers stay inside item names for now, for example `Sony FX3 #1 [SO1-3774821-1]`.
+- Every item is tracked individually.
+- Projects can be cancelled, which keeps their history, or deleted permanently from the project page ("Delete project", after a confirmation). Deleting goes through `delete_project`, isn't allowed while gear is out (record the return first), removes the project's bookings, and keeps its issue reports with `project_id` set to null.
+- Availability is calculated from reservations and returns. `gear.condition` only describes the item itself.
+- Overdue gear stays unavailable until it is returned.
+- Returns allow returned, damaged, and missing outcomes, plus partial returns.
+- Unsaved booking drafts are kept when leaving the Book tab, and stored in this device's browser storage. Home shows a "Draft" row with the item count, counters included. Tapping it continues the draft, and its "Clear" button discards it after a confirmation and stays on Home. An edit draft is dropped if the project's status changes. A draft with no changes for 30 minutes (`DRAFT_TTL`) is thrown away silently, but never while it's open on the Book page.
+- The Issues page lists issues newest first by the date the issue was added, with ties sorted by item name. An item can still need attention without an open issue, for example after "Send to maintenance" or a manual condition change.
+- Projects has two filters: Active and Past. Catalog filters are All, Out, and Need attention.
+- Home's three numbers (Free today, Out now, Need attention) are display only, not links, because the buttons below already cover those pages.
+- "Not taking" on the check-out screen asks for confirmation.
+- Booking dates are typed and shown as DD/MM/YYYY. Slashes are added automatically, an impossible date like 31/02 turns the field red, and a calendar icon opens the phone's date picker through a transparent native date input. Drafts store ISO dates. A new booking can't start in the past.
+- Bottom navigation has 4 tabs: Home, Book, Check Out, Return. Projects, Catalog, and Issues are opened from Home's buttons, have a back arrow to Home, and keep Home highlighted.
+- Home layout, top to bottom: date, a red overdue banner (only when something is overdue), the three stats, three square buttons with amber icons (Projects, Catalog, and Issues with a red open-issue count badge), Out now, Coming up.
+- The overdue banner names who has the gear, the project, the item count, the due date, and how many days late it is. Each line opens that project's return. There are no messages or emails yet.
+- System check is a small 40px icon button fixed in the bottom-right corner, above the tab bar. It only shows on Home.
+- Home has a "Due back today" section, between the stats and buttons and "Out now". It lists checked-out projects whose end date is today, each linking to its return. "Out now" lists only projects due later. Overdue projects are in the banner.
+- There is no "Undo check-out" button any more. The user replaced it with always-available editing. The `undo_checkout` database function still exists but the app doesn't use it.
+- Project page layout, top to bottom:
+  - A summary card: status, dates, number of days, and the one main action ("Check out N items" or "Record return · N items out").
+  - "Project info" with an Edit button. It edits name, client, responsible and notes inline on the page, and the dates too while the project is active. It's one PATCH, and the database moves open reservations with the dates or refuses a double booking.
+  - "Equipment · N items", grouped like the booking page. For an active project it has an Edit button, labelled "Add gear" when the project is out. A single check-out time is shown once instead of on every item.
+  - "More": Book again, and Cancel project when it's planned.
+- Equipment editing from the project page opens Book straight on the picker (`D.equipOnly`), with no Project and Confirm steps, and saves from there. A planned project saves through `save_booking`. For a project that is out, its out items are locked (`D.locked`) and can only leave through a return. New picks and counters, which start at 0 under locked cameras and lenses, are added through `add_project_gear` and checked out immediately.
+- The check-out screen, the return screen and the project page's equipment list all nest accessories under the camera or lens they belong to, with an amber line like the picker (`nestRows`, `nestedList`). An accessory belongs to any camera or lens whose picker offers its model. With two cameras of the same model, their accessories are shared out evenly. Anything that belongs to no camera or lens is listed after them under "Other equipment", by category.
+- Gear lists for a project (booking review, project page, check-out, return) all follow the booking page order: Cameras, Drones, Other cameras, Lenses, then the other categories, each with a small heading (`bookSection`, `gearOrder`, `grouped`).
+- Check-out and return have an optional "+ Add note" field per item. Notes show on the project page and in the item's history. On return, a note on a damaged or missing item also becomes the issue description.
+- Issue photos: up to 4 per report (`PHOTO_MAX`), on the item page's "Report an issue" form and on return for items marked damaged or missing. Photos are shrunk on the phone to 1600px JPEG and uploaded only when the report is saved. They show as thumbnails on issue cards (Issues page and item page), and tapping one opens it full size. They are not on check-out notes.
+- Photos are removed after 6 months (`PHOTO_MONTHS`). When the app opens (at most every 12 hours per device), it asks `expired_issue_photos()` for the list and deletes those photos through the Storage API. The database only allows deleting photos that old. Issue cards older than 6 months show "N photos removed after 6 months" instead of images. There is no server and no scheduled job, so cleanup happens the next time someone opens the app.
+- Book's Equipment step goes in order: 1 Cameras (categories Câmaras and Drone), 2 Lenses (shown once a camera or lens is picked), 3 Other equipment (search and category chips, everything else).
+- The camera list shows Sony FX3, FX6 and FX9 first, then Drone, then an "Other cameras (less used)" section (`OTHER_CAMERAS` in the app). It's collapsed by default and opens with its "Show ▼" header. While it's collapsed, cameras already picked from it stay visible with their accessories. It contains: Canon EOS 60D, Instax, both GoPros, Insta360, Kodak, GH4, Ray-Ban glasses and Sony a7S II.
+- Cameras and lenses are picked as individual units. A picked unit shows an accessory panel with − / + counters from `gear_links`. Camera accessories always start at 0, at the user's request, so `default_qty` is ignored for cameras. Lens rows use it, which is how the EF adapter is added automatically. A lens also gets one row per ND filter model whose size, read from "NNmm" in its name, matches the lens's `lens_filters` sizes. If no ND of that size is owned, the row says so. Lenses with two sizes (Sony 35mm f/1.4: GM or ZA; Tamron 17-50mm: VC or not) show both until the version is confirmed. A lens adapter's default only applies when a picked camera's model starts with `only_with_camera`, for example Metabones with a Sony.
+- Counters are per model. Every item is still tracked individually: at review, `allocate()` reserves that many specific free units, preferring this project's own units and then going by name. The + button stops at the free units minus what other panels already use. Editing or copying a project moves its accessory units back into counters (`absorbAccessories`).
+- An item's model is its name without any [code] and without "#N" (`modelOf`). For example "Bateria Sony FX3 [NP-FZ100] #4" becomes "Bateria Sony FX3". If items are renamed, update `SQL/180_loadout_007_gear_links.sql` to match.
+- The project page has "Book again with this gear". It copies the name, client, and gear (minus retired items) into a new draft, and leaves the dates, "your name", and notes empty.
+- Home's three square buttons become 150px tall rectangles at 520px width and wider.
+- There is no separate "Availability by date" page. The team doesn't need it. Availability for a booking is still checked in the Book flow.
+- In the Catalog and the Book picker, items booked at least `POPULAR` times (currently 2) go to the top of their category: most used first, then most recently used. The rest stay A-Z. This is calculated from `project_gear` history, so cancelled bookings don't count and it's shared by the whole team. Usage numbers are not shown on items. The position at the top is the only sign that an item is used often.
+- Keep the current look: dark background, JetBrains Mono, square corners, amber `#f0b429`, green `#6ee7b7`, phone-first layout, and bottom navigation.
+- The interface is in English. Inventory names and categories stay in Portuguese, except cards, ND filters, EF adapters, batteries and chargers. At the user's request these have plain English names without brands, matched by capacity, diameter or camera, for example "SD Card 160GB #3", "ND Filter 77mm #1" and "Battery FX3 [NP-FZ100] #2".
+- Every Sony camera (FX3, FX6, FX9, a7S II) offers the same three SD card options in the picker: 120GB, 160GB (default 2) and 330GB. The team owns 1, 5 and 2 of them.
+
+## Database
+- `categories`: `group_name`, `name`
+- `gear`: `name`, `category_id`, `condition` (`ok`, `faulty`, `maintenance`, `missing`, `retired`), `notes`
+- `projects`: `name`, `client`, `responsible_name`, `start_date`, `end_date`, `status` (`planned`, `out`, `partially_returned`, `returned`, `cancelled`), `notes`
+- `project_gear`: `project_id`, `gear_id`, `reserved_from`, `reserved_to`, `status` (`reserved`, `out`, `returned`, `missing`, `cancelled`), `checked_out_at`, `returned_at`, `checkout_note`, `return_note`
+- `issue_reports`: `gear_id`, `project_id`, `type` (`damage`, `fault`, `missing`, `other`), `description`, `reported_by`, `photo_urls` (paths inside the `issue-photos` bucket, not full URLs), `resolved_at`
+- `gear_links`: `parent_model`, `child_model`, `label`, `default_qty`, `only_with_camera`, `position`. `lens_filters`: `model`, `filter_mm` (int[]), `note`. Both are read-only for the app. If they're missing, the picker just shows no accessories.
+- `available_gear(p_from, p_to)`: returns gear that is free for a date range. "Today" is the date in Europe/Lisbon, and the app's `todayIso()` uses the same.
+- `save_booking(...)`: creates a project with its gear, or edits a planned project and its gear, in one transaction. Returns the project id.
+- `save_return(p_project_id, p_items, p_reported_by)`: records returned, damaged, and missing items, issue reports, each item's `return_note`, and the project status in one transaction. Returns how many items are still out.
+- `save_checkout(p_project_id, p_notes)`: checks out all reserved items with their `checkout_note`, and sets the project to `out`, in one transaction. Returns the item count.
+- `undo_checkout(p_project_id)`: within 30 minutes of check-out and before anything is returned, it moves items back to reserved and the project back to planned, in one transaction. Returns the item count.
+- These functions run with the caller's permissions, so the access rules below still apply. Multi-step writes go into a database function like these, not into several separate REST calls.
+- The database rejects overlapping reservations for the same item.
+- Triggers copy project dates to reservations, keep open reservations in sync when dates change, and take reported gear out of circulation.
+
+## Security
+The app has no logins, so anyone with its link can read and edit data. The public key can't delete gear, projects, or issue reports directly. It can only delete a `project_gear` row while its status is `reserved`. The one exception is `delete_project` (security definer, from `SQL/180_loadout_011_delete_project.sql`). It deletes a single project that isn't out, along with its bookings, so anyone with the link can delete such a project. Never put a Supabase secret key in the app.
+
+## Not built yet
+- Instant live updates (open pages currently check about every 30 seconds)
+- Kits and items that belong together
+- Category management
+- Serial number cleanup and duplicate review
+
+## Before you make changes
+Ask what the user found while testing before starting new features.
