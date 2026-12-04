@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0c0c">
+<title>180 Loadout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0c;--fg:#f0ede8;--card:#141414;--raised:#1e1e1e;--muted:#a09a93;--line:rgba(240,237,232,.14);--amber:#f0b429;--green:#6ee7b7;--red:#ff6b6b;--blue:#7cc4ff;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 14px/1.5 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#app{max-width:680px;margin:0 auto;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body.flow #app{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+header.top{padding:20px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:flex-start}
+.brand{font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
+h1{font-size:19px;line-height:1.3;font-weight:600;margin:0}
+h2{font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin:0 0 10px}
+.sub{font-size:12px;color:var(--muted)}
+.back{border:1px solid var(--line);width:36px;height:36px;display:grid;place-items:center;flex:none;font-size:17px}
+section{padding:18px 20px 4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.stat{display:block;padding:16px 20px;border-right:1px solid var(--line)}.stat:last-child{border:0}
+.stat b{display:block;font-size:26px;line-height:1.2;font-weight:600}.stat span{font-size:11px;color:var(--muted)}
+.row{display:flex;gap:12px;align-items:center;width:100%;padding:13px 14px;border:1px solid var(--line);background:var(--card);margin-bottom:8px;min-height:54px}
+button.row:hover,a.row:hover{border-color:rgba(240,237,232,.4)}
+.row .main{flex:1;min-width:0}
+.row .t{font-weight:600;overflow-wrap:anywhere}.row .m{font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+.row.off{opacity:.62;background:transparent}
+.row.on{border-color:var(--green);background:rgba(110,231,183,.08)}
+.row.sel{border-color:var(--amber);background:rgba(240,180,41,.09)}
+.box{width:24px;height:24px;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--bg)}
+.on .box{background:var(--green);border-color:var(--green)}.sel .box{background:var(--amber);border-color:var(--amber)}
+.tag{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border:1px solid var(--line);color:var(--muted);flex:none;white-space:nowrap}
+.tag.green{border-color:var(--green);color:var(--green)}.tag.amber{border-color:var(--amber);color:var(--amber)}.tag.red{border-color:var(--red);color:var(--red)}.tag.blue{border-color:var(--blue);color:var(--blue)}
+.btn{display:block;width:100%;text-align:center;padding:13px 14px;font-weight:600;border:1px solid var(--line);margin-bottom:8px}
+.btn.primary{background:var(--amber);color:var(--bg);border-color:var(--amber)}
+.btn.light{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.small{display:inline-block;width:auto;padding:7px 11px;font-size:12px;font-weight:500;margin:0}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}.btn-row .btn{flex:1;min-width:130px}
+label.f{display:block;margin-bottom:14px}
+label.f>span:first-child{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+input[type=text],input[type=search],input[type=date],select,textarea{width:100%;min-height:44px;background:var(--raised);border:1px solid var(--line);padding:10px 12px;border-radius:0;font-size:16px}
+input[type=date]{min-width:0;-webkit-appearance:none}
+textarea{min-height:72px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--line);padding:6px 10px;font-size:12px;color:var(--muted)}
+.chip.on{background:var(--amber);border-color:var(--amber);color:var(--bg);font-weight:600}
+.notice{border:1px solid var(--line);padding:12px 14px;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.notice.red{border-color:var(--red);color:var(--fg);background:rgba(255,107,107,.08)}
+.notice.amber{border-color:var(--amber);color:var(--fg);background:rgba(240,180,41,.08)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);font-size:12px;border-bottom:1px solid var(--line)}
+.steps div{padding:10px 20px;color:var(--muted);border-bottom:2px solid transparent}.steps .cur{color:var(--amber);border-color:var(--amber)}
+.bar{height:4px;background:var(--raised);margin-top:12px}.bar i{display:block;height:100%;background:var(--green);transition:width .2s}
+.cat{font-size:12px;color:var(--muted);padding:12px 0 7px;display:flex;justify-content:space-between}
+.outcomes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.outcomes button{border:1px solid var(--line);padding:9px 4px;font-size:12px;text-align:center}
+.outcomes .returned.cur{background:var(--green);border-color:var(--green);color:var(--bg);font-weight:600}
+.outcomes .damaged.cur{background:var(--amber);border-color:var(--amber);color:var(--bg);font-weight:600}
+.outcomes .missing.cur{background:var(--red);border-color:var(--red);color:var(--bg);font-weight:600}
+.retitem{border:1px solid var(--line);background:var(--card);padding:13px 14px;margin-bottom:8px}
+.retitem textarea{margin-top:8px;min-height:58px}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;font-size:13px;margin:0}.dl dt{color:var(--muted)}.dl dd{margin:0;overflow-wrap:anywhere}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));z-index:5}
+.foot>div{max-width:640px;margin:0 auto}.foot .btn{margin-bottom:0}
+#nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px);z-index:4}
+#nav a{padding:10px 2px 9px;text-align:center;font-size:10.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+#nav a.cur{color:var(--amber)}#nav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.flow #nav{display:none}
+/* Small System check button, always in the bottom-right corner above the tab bar. Only shown on Home. */
+#syscheck{position:fixed;right:max(16px,calc((100vw - 680px)/2 + 16px));bottom:calc(72px + env(safe-area-inset-bottom,0px));width:40px;height:40px;display:grid;place-items:center;background:var(--raised);border:1px solid var(--line);color:var(--muted);z-index:4}
+#syscheck:hover{color:var(--amber);border-color:var(--amber)}
+#syscheck svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body:not(.onhome) #syscheck{display:none}
+#app{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));width:min(92vw,520px);padding:12px 14px;background:var(--raised);border:1px solid var(--green);z-index:9;display:none;font-size:13px}
+#toast.show{display:block}#toast.err{border-color:var(--red)}
+body.busy button{pointer-events:none}
+.center{min-height:70vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;text-align:center}
+.check{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.empty{padding:16px;border:1px dashed var(--line);font-size:13px;color:var(--muted);margin-bottom:10px}
+.link{text-decoration:underline;text-underline-offset:3px;color:var(--muted);font-size:12px}
+.spacer{height:12px}
+.acc.nest{margin:-4px 0 12px 18px;padding:8px 0 2px 12px}
+.acc.nest .row{margin-bottom:6px}
+.row.child{min-height:0;padding:8px 10px;background:var(--bg)}
+.retitem.child{background:var(--bg);padding:10px 12px;margin-bottom:6px}
+.retitem.child .outcomes button{padding:7px 4px}
+.row.child.on{background:rgba(110,231,183,.08)}
+.row.child .t{font-size:13px}
+.acc.nest .addnote{padding-bottom:8px}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.shead h2{margin:0}
+.psum{border:1px solid var(--line);background:var(--card);padding:14px;display:flex;flex-direction:column;gap:12px}
+.psum-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px}
+.psum .btn{margin:0}
+.row.compact{min-height:0;padding:10px 12px;margin-bottom:6px}
+.more .btn{margin-bottom:8px}
+.cattoggle{width:100%;border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
+.cattoggle span:last-child{color:var(--amber)}
+.draftrow{gap:10px}.draftrow a.main{display:block}
+.acc{margin:-4px 0 12px 18px;border-left:2px solid var(--amber);padding:2px 0 2px 12px}
+.accnote{font-size:11.5px;color:var(--amber);padding:6px 0}
+.accrow{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.accrow:last-child{border-bottom:0}
+.accrow .main{flex:1;min-width:0}.accrow .t{font-size:13px;font-weight:600}.accrow .m{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.accrow.on .t{color:var(--amber)}
+.stepper{display:flex;align-items:center;flex:none}
+.stepper button{width:38px;height:38px;border:1px solid var(--line);text-align:center;font-size:18px;line-height:1}
+.stepper button:disabled{opacity:.3;cursor:not-allowed}
+.stepper span{min-width:34px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.flabel{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.photos .ph{position:relative;display:block;width:72px;height:72px;border:1px solid var(--line);background:var(--raised)}
+.photos .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.photos .phx{position:absolute;top:-1px;right:-1px;width:24px;height:24px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);font-size:16px;line-height:1;text-align:center}
+div.f{margin-bottom:14px}
+.addphoto{position:relative;width:72px;height:72px;display:grid;place-items:center;border:1px dashed var(--line);font-size:12px;color:var(--muted);cursor:pointer;text-align:center}
+.addphoto:hover{color:var(--amber);border-color:var(--amber)}
+.addphoto input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.overdue{background:rgba(255,107,107,.12);border-bottom:1px solid var(--red);border-top:1px solid var(--red);padding:12px 20px 6px}
+.odhead{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:6px}
+.odline{display:block;padding:8px 0;border-top:1px solid rgba(255,107,107,.25);font-size:13px}
+.odline:first-of-type{border-top:0}
+.odline span{display:block;font-size:11.5px;color:var(--red)}
+@media (max-width:430px){.overdue{padding-left:16px;padding-right:16px}}
+.addnote{display:block;font-size:11.5px;color:var(--muted);padding:0 2px 10px;margin-top:-2px}
+.addnote:hover{color:var(--fg)}
+input.itemnote{min-height:38px;padding:7px 10px;font-size:16px;margin:-2px 0 10px}
+.retitem .addnote{margin-top:10px;padding-bottom:0}.retitem input.itemnote{margin:10px 0 0}
+.datef{position:relative;display:block}
+.datef input[type=text]{padding-right:52px}
+.datef input.bad{border-color:var(--red)}
+.calicon{position:absolute;top:0;right:0;bottom:0;width:44px;display:grid;place-items:center;border-left:1px solid var(--line);pointer-events:none}
+.calicon svg{width:18px;height:18px;fill:none;stroke:var(--amber);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.datef input.calpick{position:absolute;top:0;right:0;bottom:0;width:44px;min-width:0;min-height:0;height:100%;padding:0;border:0;opacity:0;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.tile{position:relative;aspect-ratio:1;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:12.5px;font-weight:600}
+@media (min-width:520px){.tile{aspect-ratio:auto;height:150px}}
+.tile:hover{border-color:rgba(240,237,232,.4)}
+.tile svg{width:30px;height:30px;fill:none;stroke:var(--amber);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tile .badge{position:absolute;top:8px;right:8px;min-width:22px;height:22px;padding:0 6px;display:grid;place-items:center;background:var(--red);color:var(--bg);font-size:11.5px;font-weight:700}
+@media (max-width:430px){.stat{padding:14px 12px}header.top,section{padding-left:16px;padding-right:16px}.steps div{padding:10px 12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<nav id="nav" aria-label="Main"></nav>
+<a id="syscheck" href="#check" aria-label="System check" title="System check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></a>
+<script>
+"use strict";
+/* ---------- Connection ---------- */
+const SUPABASE_URL="https://xrxxeibhqmsudackrnty.supabase.co";
+const SUPABASE_KEY="sb_publishable_3cATpygZXgrUElmbSv0NKQ_MfzvRBxC";
+
+class AppError extends Error{constructor(m,code){super(m);this.code=code}}
+function friendly(e,status){
+  if(e.code==="23P01")return new AppError("At least one item is already booked on those dates, so nothing was saved. Pick different gear or dates.","23P01");
+  if(e.code==="42501"||status===401||status===403)return new AppError("The database refused this action. Run the system check to see which permission is failing.",e.code);
+  if(e.code==="PGRST202")return new AppError("The database is missing an update this app needs. Run any files from the SQL folder that haven't been run yet, in number order, in the Supabase SQL Editor.","PGRST202");
+  if(e.code==="P0001"&&e.message)return new AppError(e.message,"P0001");
+  if(e.code==="PGRST205"||e.code==="42P01"||e.code==="42703")return new AppError("The database structure doesn't match this app. Run the system check.",e.code);
+  return new AppError((e.message||"The database returned an error.")+(e.code?" ("+e.code+")":""),e.code);
+}
+async function api(path,{method="GET",body,prefer}={}){
+  const headers={apikey:SUPABASE_KEY};
+  if(body!==undefined)headers["Content-Type"]="application/json";
+  if(prefer)headers.Prefer=prefer;
+  let r;
+  try{r=await fetch(SUPABASE_URL+"/rest/v1/"+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)})}
+  catch(_){throw new AppError("Can't reach the database. Check your internet connection and try again.")}
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw friendly(e,r.status)}
+  const t=await r.text();
+  return t?JSON.parse(t):null;
+}
+
+/* ---------- Helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+// "Today" is the date in Lisbon, matching the database, even on a phone set to another time zone.
+const LISBON=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Lisbon",year:"numeric",month:"2-digit",day:"2-digit"});
+function todayIso(){const p=Object.fromEntries(LISBON.formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day}
+const toDate=iso=>new Date(iso+"T12:00:00");
+const fmt=iso=>iso?toDate(iso).toLocaleDateString("en-GB",{day:"2-digit",month:"short"}):"";
+const fmtY=iso=>iso?toDate(iso).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"";
+const fmtTime=ts=>ts?new Date(ts).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+// An item's model: its full name without any [code or serial] and without "#1, #2". Units of one model are interchangeable.
+// "Bateria Sony FX3 [NP-FZ100] #4" and "Sony FX3 Top Handle #1 [XLR-H1]" become "Bateria Sony FX3" and "Sony FX3 Top Handle".
+const modelOf=raw=>raw.replace(/\s*\[[^\]]*\]/g,"").replace(/\s*#\d+\b/g,"").replace(/\s+/g," ").trim();
+function parseName(raw){const m=raw.match(/^(.*?)\s*\[([^\]]+)\]\s*$/);return m?{name:m[1].trim(),serial:m[2]}:{name:raw.trim(),serial:null}}
+const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+
+let toastTimer;
+function toast(msg,err){const t=$("#toast");t.textContent=msg;t.className="show"+(err?" err":"");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.className="",err?8000:3500)}
+let running=false;
+async function run(fn){
+  if(running)return;running=true;document.body.classList.add("busy");
+  try{await fn()}catch(e){console.error(e);toast(e.message||"Something went wrong.",true)}
+  finally{running=false;document.body.classList.remove("busy")}
+}
+
+/* ---------- Data ---------- */
+const S={categories:[],gear:[],projects:[],rows:[],issues:[],loaded:false,error:null};
+const POPULAR=2; // bookings needed before an item moves to the top of its category
+let gearById=new Map(),projectById=new Map(),signature="";
+async function load(){
+  // gear_links and lens_filters drive the step-by-step picker. If they aren't set up yet, the picker simply shows no accessories.
+  const optional=path=>api(path).catch(()=>[]);
+  const [categories,gear,projects,rows,issues,links,lensFilters]=await Promise.all([
+    api("categories?select=*&order=id"),
+    api("gear?select=*&order=name"),
+    api("projects?select=*&order=start_date.desc"),
+    api("project_gear?select=*"),
+    api("issue_reports?select=*&order=created_at.desc"),
+    optional("gear_links?select=*&order=position"),
+    optional("lens_filters?select=*"),
+  ]);
+  S.links=links||[];S.lensFilters=new Map((lensFilters||[]).map(l=>[l.model,l]));
+  const catById=new Map(categories.map(c=>[c.id,c]));
+  const order=new Map(categories.map((c,i)=>[c.id,i]));
+  S.categories=categories;S.projects=projects;S.rows=rows;S.issues=issues;
+  // How often and how recently each item has been booked (cancelled bookings don't count).
+  const uses=new Map(),last=new Map();
+  for(const r of rows){if(r.status==="cancelled")continue;uses.set(r.gear_id,(uses.get(r.gear_id)||0)+1);if(!last.has(r.gear_id)||r.reserved_from>last.get(r.gear_id))last.set(r.gear_id,r.reserved_from)}
+  // Within each category, items booked at least POPULAR times go first (most used, then most recent), then the rest A-Z.
+  const rank=g=>g.uses>=POPULAR?g.uses:0;
+  S.gear=gear.map(g=>{const c=catById.get(g.category_id)||{};const pn=parseName(g.name);return{...g,...pn,model:modelOf(g.name),raw:g.name,category:c.name||"",group:c.group_name||"",uses:uses.get(g.id)||0,lastUsed:last.get(g.id)||""}})
+    .sort((a,b)=>(order.get(a.category_id)-order.get(b.category_id))||(rank(b)-rank(a))||(rank(a)?b.lastUsed.localeCompare(a.lastUsed):0)||a.name.localeCompare(b.name,undefined,{numeric:true}));
+  gearById=new Map(S.gear.map(g=>[g.id,g]));projectById=new Map(projects.map(p=>[p.id,p]));
+  S.loaded=true;S.error=null;
+  const sig=JSON.stringify([gear,projects,rows,issues,links,lensFilters]);const changed=sig!==signature;signature=sig;return changed;
+}
+const rowsOf=pid=>S.rows.filter(r=>r.project_id===pid);
+const isOverdue=p=>(p.status==="out"||p.status==="partially_returned")&&p.end_date<todayIso();
+const openIssues=()=>S.issues.filter(i=>!i.resolved_at);
+function isOutNow(id){return S.rows.find(r=>r.gear_id===id&&r.status==="out")}
+function freeToday(g){
+  const t=todayIso();
+  return g.condition==="ok"&&!S.rows.some(r=>r.gear_id===g.id&&(r.status==="out"||(r.status==="reserved"&&r.reserved_from<=t&&r.reserved_to>=t)));
+}
+const COND={ok:"OK",faulty:"Faulty",maintenance:"Maintenance",missing:"Missing",retired:"Retired"};
+const condTag=c=>c==="ok"?'<span class="tag green">OK</span>':`<span class="tag ${c==="retired"?"":"red"}">${COND[c]||esc(c)}</span>`;
+function statusTag(p){
+  if(isOverdue(p))return '<span class="tag red">Overdue</span>';
+  return{planned:'<span class="tag amber">Reserved</span>',out:'<span class="tag blue">Out</span>',partially_returned:'<span class="tag blue">Part returned</span>',returned:'<span class="tag green">Returned</span>',cancelled:'<span class="tag">Cancelled</span>'}[p.status]||esc(p.status);
+}
+const ROW_TAG={reserved:'<span class="tag amber">Reserved</span>',out:'<span class="tag blue">Out</span>',returned:'<span class="tag green">Returned</span>',missing:'<span class="tag red">Missing</span>',cancelled:'<span class="tag">Cancelled</span>'};
+function whyBlocked(g,from,to,own){
+  if(g.condition!=="ok")return COND[g.condition];
+  const clash=S.rows.find(r=>r.gear_id===g.id&&r.project_id!==own&&(r.status==="reserved"||r.status==="out")&&r.reserved_from<=to&&r.reserved_to>=from);
+  if(clash){const p=projectById.get(clash.project_id);return (p?p.name:"Another project")+" until "+fmt(clash.reserved_to)}
+  const late=S.rows.find(r=>r.gear_id===g.id&&r.project_id!==own&&r.status==="out"&&r.reserved_to<todayIso());
+  if(late){const p=projectById.get(late.project_id);return "Overdue on "+(p?p.name:"another project")}
+  return "Unavailable";
+}
+// Same rules as available_gear in the database, but ignoring one project's own reservations.
+function blockedFor(g,from,to,own){
+  if(g.condition!=="ok")return true;
+  const t=todayIso();
+  return S.rows.some(r=>r.gear_id===g.id&&r.project_id!==own&&(((r.status==="reserved"||r.status==="out")&&r.reserved_from<=to&&r.reserved_to>=from)||(r.status==="out"&&r.reserved_to<t)));
+}
+const availability=async(from,to)=>new Set((await api("rpc/available_gear",{method:"POST",body:{p_from:from,p_to:to}})).map(g=>g.id));
+
+/* ---------- Shared markup ---------- */
+function head(title,sub,back){return `<header class="top">${back?`<a class="back" href="${back}" aria-label="Back">&#8592;</a>`:""}<div><div class="brand">180 Loadout</div><h1>${esc(title)}</h1>${sub?`<div class="sub">${esc(sub)}</div>`:""}</div></header>`}
+function projectRow(p,href){
+  const n=rowsOf(p.id).filter(r=>r.status!=="cancelled").length;
+  return `<a class="row" href="${href||"#project/"+p.id}"><div class="main"><div class="t">${esc(p.name)}</div><div class="m">${esc(p.client)} · ${esc(p.responsible_name)} · ${fmt(p.start_date)} to ${fmt(p.end_date)} · ${plural(n,"item")}</div></div>${statusTag(p)}</a>`;
+}
+const itemMeta=g=>esc([g.serial,g.category].filter(Boolean).join(" · "));
+const emptyBox=(t,link,label)=>`<div class="empty">${esc(t)}${link?` <a class="link" href="${link}">${esc(label)}</a>`:""}</div>`;
+
+/* ---------- Home ---------- */
+// Red banner at the very top of Home naming who still has gear past its return date. Tapping a line opens its return.
+function overdueBanner(list){
+  if(!list.length)return"";
+  const t=toDate(todayIso());
+  const lines=[...list].sort((a,b)=>a.end_date.localeCompare(b.end_date)).map(p=>{
+    const late=Math.round((t-toDate(p.end_date))/864e5),n=rowsOf(p.id).filter(r=>r.status==="out").length;
+    return `<a class="odline" href="#return/${p.id}"><b>${esc(p.responsible_name)}</b> has ${plural(n,"item")} from <b>${esc(p.name)}</b><span>Due ${dmy(p.end_date)} · ${plural(late,"day")} late</span></a>`;
+  }).join("");
+  return `<div class="overdue" role="alert"><div class="odhead">Overdue · ${plural(list.length,"project")}</div>${lines}</div>`;
+}
+function vHome(){
+  // Built from parts so it always reads "Thursday, 5 November", whatever the browser's own date style.
+  const td=toDate(todayIso()),part=o=>td.toLocaleDateString("en-GB",o);
+  const now=part({weekday:"long"})+", "+part({day:"numeric"})+" "+part({month:"long"});
+  const active=S.gear.filter(g=>g.condition!=="retired");
+  const free=active.filter(freeToday).length;
+  const out=S.rows.filter(r=>r.status==="out").length;
+  const issues=openIssues();
+  const attention=active.filter(g=>g.condition!=="ok").length;
+  const overdue=S.projects.filter(isOverdue);
+  const t=todayIso(),isOut=p=>p.status==="out"||p.status==="partially_returned";
+  const dueToday=S.projects.filter(p=>isOut(p)&&p.end_date===t);
+  const outP=S.projects.filter(p=>isOut(p)&&p.end_date>t);
+  const soon=S.projects.filter(p=>p.status==="planned").sort((a,b)=>a.start_date.localeCompare(b.start_date)).slice(0,5);
+  // Item count = single picks plus accessory counters (works before availability has been checked).
+  const draftItems=D?D.selected.size+Object.values(D.acc||{}).reduce((n,m)=>n+Object.values(m).reduce((a,q)=>a+(+q||0),0),0):0;
+  const draft=draftDirty(D)?`<section><div class="row sel draftrow"><a class="main" href="#book"><div class="t">${D.id?"Unsaved edits to "+esc(D.name||"project"):"Unsaved booking"}</div><div class="m">${D.id?"":esc(D.name||"No name yet")+" · "}${plural(draftItems,"item")} · tap to continue</div></a><span class="tag amber">Draft</span><button class="btn small" data-a="discardDraft" data-k="home" aria-label="Clear this draft">Clear</button></div></section>`:"";
+  return head(now)+overdueBanner(overdue)+draft+`<div class="stats"><div class="stat"><b style="color:var(--green)">${free}</b><span>Free today</span></div><div class="stat"><b style="color:var(--blue)">${out}</b><span>Out now</span></div><div class="stat"><b style="color:var(--red)">${attention}</b><span>Need attention</span></div></div>
+  <section><div class="tiles">
+    <a class="tile" href="#projects"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.projects}</svg><span>Projects</span></a>
+    <a class="tile" href="#catalog"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.catalog}</svg><span>Catalog</span></a>
+    <a class="tile" href="#issues"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.issues}</svg><span>Issues</span>${issues.length?`<b class="badge" aria-label="${issues.length} open">${issues.length}</b>`:""}</a>
+  </div></section>
+  ${dueToday.length?`<section><h2>Due back today</h2>${dueToday.map(p=>projectRow(p,"#return/"+p.id)).join("")}</section>`:""}
+  <section><h2>Out now</h2>${outP.map(p=>projectRow(p,"#return/"+p.id)).join("")||emptyBox(dueToday.length||overdue.length?"Nothing else is out.":"No gear is out right now.")}</section>
+  <section><h2>Coming up</h2>${soon.map(p=>projectRow(p)).join("")||emptyBox("No reservations yet.","#book","Book gear")}</section>`;
+}
+
+/* ---------- Catalog ---------- */
+const cat={q:"",filter:"all",group:"All"};
+function catalogList(){
+  const q=norm(cat.q);
+  const list=S.gear.filter(g=>{
+    if(cat.group!=="All"&&g.group!==cat.group)return false;
+    if(cat.filter==="attention"&&(g.condition==="ok"||g.condition==="retired"))return false;
+    if(cat.filter==="out"&&!isOutNow(g.id))return false;
+    if(cat.filter==="all"&&g.condition==="retired")return false;
+    return !q||norm(g.raw+" "+g.category+" "+g.group).includes(q);
+  });
+  if(!list.length)return emptyBox("No items match. Change the filter or search.");
+  let h="",last=null;
+  for(const g of list){
+    if(g.category!==last){last=g.category;h+=`<div class="cat"><span>${esc(g.category)}</span></div>`}
+    const o=isOutNow(g.id);
+    h+=`<a class="row" href="#item/${g.id}"><div class="main"><div class="t">${esc(g.name)}</div><div class="m">${itemMeta(g)}</div></div>${g.condition!=="ok"?condTag(g.condition):o?'<span class="tag blue">Out</span>':""}</a>`;
+  }
+  return h;
+}
+function vCatalog(){
+  const groups=["All",...new Set(S.categories.map(c=>c.group_name))];
+  const filters=[["all","All"],["out","Out"],["attention","Need attention"]];
+  return head("Catalog",plural(S.gear.filter(g=>g.condition!=="retired").length,"item"),"#home")+`<section>
+   <input type="search" data-i="catq" placeholder="Search name, serial, or category" aria-label="Search catalog" value="${esc(cat.q)}">
+   <div class="spacer"></div>
+   <div class="chips">${filters.map(([k,l])=>`<button class="chip ${cat.filter===k?"on":""}" data-a="catFilter" data-k="${k}">${l}</button>`).join("")}</div>
+   <div class="chips">${groups.map(g=>`<button class="chip ${cat.group===g?"on":""}" data-a="catGroup" data-k="${esc(g)}">${esc(g)}</button>`).join("")}</div>
+   <a class="btn" href="#add">Add item</a>
+   <div id="catlist">${catalogList()}</div></section>`;
+}
+function vAdd(){
+  const opts=S.categories.map(c=>`<option value="${c.id}">${esc(c.group_name)} / ${esc(c.name)}</option>`).join("");
+  return head("Add item","","#catalog")+`<section>
+   <label class="f"><span>Name</span><input type="text" id="addName"></label>
+   <label class="f"><span>Category</span><select id="addCat">${opts}</select></label>
+   <label class="f"><span>Notes (optional)</span><textarea id="addNotes"></textarea></label>
+   <button class="btn primary" data-a="addItem">Add item</button></section>`;
+}
+function vItem(id){
+  const g=gearById.get(id);if(!g)return head("Item not found","","#catalog");
+  const hist=S.rows.filter(r=>r.gear_id===id).sort((a,b)=>b.reserved_from.localeCompare(a.reserved_from));
+  const iss=S.issues.filter(i=>i.gear_id===id);
+  const conds=["ok","faulty","maintenance","retired"].filter(c=>c!==g.condition);
+  return head(g.name,g.group+" / "+g.category,"#catalog")+`<section><dl class="dl">
+    <dt>Condition</dt><dd>${condTag(g.condition)}</dd>
+    ${g.serial?`<dt>Code</dt><dd>${esc(g.serial)}</dd>`:""}
+    ${g.notes?`<dt>Notes</dt><dd>${esc(g.notes)}</dd>`:""}</dl></section>
+   <section><h2>Change condition</h2><div class="btn-row">${conds.map(c=>`<button class="btn small" data-a="setCond" data-id="${id}" data-k="${c}">${COND[c]}</button>`).join("")}</div></section>
+   <section><h2>Report an issue</h2>
+    <label class="f"><span>Type</span><select id="issType"><option value="damage">Damage</option><option value="fault">Fault</option><option value="missing">Missing</option><option value="other">Other</option></select></label>
+    <label class="f"><span>What happened?</span><textarea id="issDesc"></textarea></label>
+    <div class="f"><span class="flabel">Photos (optional, up to ${PHOTO_MAX})</span>${photoPicker("iss:"+id)}</div>
+    <label class="f"><span>Your name</span><input type="text" id="issName"></label>
+    <button class="btn danger" data-a="reportItem" data-id="${id}">Report issue</button></section>
+   <section><h2>Issues</h2>${iss.map(issueRow).join("")||emptyBox("No issues reported.")}</section>
+   <section><h2>History</h2>${hist.map(r=>{const p=projectById.get(r.project_id);return `<a class="row" href="#project/${r.project_id}"><div class="main"><div class="t">${esc(p?p.name:"Project")}</div><div class="m">${fmt(r.reserved_from)} to ${fmt(r.reserved_to)}${p?" · "+esc(p.responsible_name):""}${noteLines(r)}</div></div>${ROW_TAG[r.status]||""}</a>`}).join("")||emptyBox("Not used on any project yet.")}</section>`;
+}
+
+/* ---------- Issue photos ---------- */
+// Photos live in the Supabase Storage bucket "issue-photos". issue_reports.photo_urls holds each photo's path in that bucket.
+// Photos are shrunk on the phone before upload, and removed automatically after PHOTO_MONTHS (see cleanupPhotos).
+const PHOTO_BUCKET="issue-photos",PHOTO_MAX=4,PHOTO_PX=1600,PHOTO_MONTHS=6;
+const photoUrl=path=>SUPABASE_URL+"/storage/v1/object/public/"+PHOTO_BUCKET+"/"+path.split("/").map(encodeURIComponent).join("/");
+const PH=new Map(); // picker key ("iss:<gear id>" or "ret:<gear id>") -> [{file, url}] chosen but not uploaded yet
+function photoPicker(key){return `<div class="photos" id="ph-${key.replace(":","-")}">${photoThumbs(key)}</div>`}
+function photoThumbs(key){
+  const list=PH.get(key)||[];
+  return list.map((p,i)=>`<span class="ph"><img src="${p.url}" alt="Chosen photo ${i+1}"><button type="button" class="phx" data-a="photoRemove" data-k="${key}" data-id="${i}" aria-label="Remove photo ${i+1}">&times;</button></span>`).join("")
+    +(list.length<PHOTO_MAX?`<label class="addphoto"><input type="file" accept="image/*" multiple data-photo="${key}">+ Photo</label>`:"");
+}
+function refreshPicker(key){const el=document.getElementById("ph-"+key.replace(":","-"));if(el)el.innerHTML=photoThumbs(key)}
+function clearPhotos(key){(PH.get(key)||[]).forEach(p=>URL.revokeObjectURL(p.url));PH.delete(key)}
+// Shrinks a photo to at most PHOTO_PX on its long side, as JPEG. Browsers apply the camera's rotation when decoding.
+async function shrinkPhoto(file){
+  const src=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((ok,bad)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>bad(new AppError("That file couldn't be read as a photo."));i.src=src});
+    const s=Math.min(1,PHOTO_PX/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    return await new Promise((ok,bad)=>c.toBlob(b=>b?ok(b):bad(new AppError("The photo couldn't be prepared.")),"image/jpeg",0.8));
+  }finally{URL.revokeObjectURL(src)}
+}
+// Uploads the photos chosen in one picker and returns their paths. Nothing is uploaded until the report is saved.
+async function uploadPhotos(key,gearId){
+  const list=PH.get(key)||[],paths=[];
+  if(list.length)toast("Uploading "+plural(list.length,"photo")+"...");
+  for(const p of list){
+    const blob=await shrinkPhoto(p.file);
+    const path=`${gearId}/${Date.now()}-${(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)).slice(0,8)}.jpg`;
+    let r;
+    try{r=await fetch(SUPABASE_URL+"/storage/v1/object/"+PHOTO_BUCKET+"/"+path,{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"image/jpeg","x-upsert":"false"},body:blob})}
+    catch(_){throw new AppError("Can't reach the photo storage. Check your internet connection and try again.")}
+    if(!r.ok){
+      const e=await r.json().catch(()=>({}));const m=String(e.message||e.error||"");
+      if(/bucket/i.test(m)&&/not found/i.test(m))throw new AppError("Photo storage isn't set up yet. Run any files from the SQL folder that haven't been run yet, in number order, in the Supabase SQL Editor.");
+      throw new AppError("A photo couldn't be uploaded"+(m?": "+m:".")+" Nothing was saved.");
+    }
+    paths.push(path);
+  }
+  return paths;
+}
+const photosExpired=i=>{const d=new Date(i.created_at);d.setMonth(d.getMonth()+PHOTO_MONTHS);return d<new Date()};
+function issuePhotos(i){
+  const list=i.photo_urls||[];if(!list.length)return"";
+  if(photosExpired(i))return `<div class="sub" style="margin-top:6px">${plural(list.length,"photo")} removed after ${PHOTO_MONTHS} months.</div>`;
+  return `<div class="photos">${list.map((p,n)=>`<a class="ph" href="${esc(photoUrl(p))}" target="_blank" rel="noopener"><img src="${esc(photoUrl(p))}" loading="lazy" alt="Photo ${n+1} of the issue"></a>`).join("")}</div>`;
+}
+// Deletes photos older than 6 months. The database only lets the app delete photos that old, so this can't remove newer ones.
+// Runs quietly in the background, at most every 12 hours per device.
+async function cleanupPhotos(){
+  const KEY="loadout.photoCleanup";
+  try{if(Date.now()-(+localStorage.getItem(KEY)||0)<12*3600e3)return;localStorage.setItem(KEY,String(Date.now()))}catch(_){}
+  try{
+    const names=await api("rpc/expired_issue_photos",{method:"POST",body:{}});
+    if(names&&names.length)await fetch(SUPABASE_URL+"/storage/v1/object/"+PHOTO_BUCKET,{method:"DELETE",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({prefixes:names})});
+  }catch(_){}
+}
+
+/* ---------- Issues ---------- */
+function issueRow(i){
+  const g=gearById.get(i.gear_id),p=i.project_id?projectById.get(i.project_id):null;
+  const label={damage:"Damage",fault:"Fault",missing:"Missing",other:"Other"}[i.type]||i.type;
+  return `<div class="retitem"><div style="display:flex;gap:10px;justify-content:space-between"><a href="#item/${i.gear_id}" class="t" style="font-weight:600">${esc(g?g.name:"Item")}</a><span class="tag ${i.resolved_at?"":"red"}">${esc(label)}${i.resolved_at?" resolved":""}</span></div>
+   <div class="sub">${fmtTime(i.created_at)}${i.reported_by?" · "+esc(i.reported_by):""}${p?" · "+esc(p.name):""}</div>
+   ${i.description?`<div style="margin-top:6px">${esc(i.description)}</div>`:""}
+   ${issuePhotos(i)}
+   ${i.resolved_at?"":`<div class="btn-row" style="margin-top:10px"><button class="btn small" data-a="resolve" data-id="${i.id}" data-k="ok">Back in service</button><button class="btn small" data-a="resolve" data-id="${i.id}" data-k="maintenance">Send to maintenance</button><button class="btn small" data-a="resolve" data-id="${i.id}" data-k="retired">Retire item</button></div>`}</div>`;
+}
+function vIssues(){
+  // Newest first by the date the issue was added; issues added at the same moment are sorted by item name.
+  const byDate=(a,b)=>b.created_at.localeCompare(a.created_at)||((gearById.get(a.gear_id)||{}).name||"").localeCompare((gearById.get(b.gear_id)||{}).name||"",undefined,{numeric:true});
+  const open=openIssues().sort(byDate),done=S.issues.filter(i=>i.resolved_at).sort(byDate).slice(0,30);
+  return head("Issues",plural(open.length,"open issue"),"#home")+`<section><h2>Open</h2>${open.map(issueRow).join("")||emptyBox("No open issues.")}</section>${done.length?`<section><h2>Resolved</h2>${done.map(issueRow).join("")}</section>`:""}`;
+}
+
+/* ---------- Book ---------- */
+let D=null;
+const newDraft=()=>({id:null,step:1,name:"",client:"",responsible:"",start:"",end:"",notes:"",selected:new Set(),avail:null,q:"",group:"All",sub:"All",status:"planned",original:new Set(),acc:{},touched:Date.now()});
+// Drafts survive leaving the Book tab, and are kept on this device if the page reloads.
+// A draft with no changes for DRAFT_TTL is thrown away (but never while it's open on the Book page).
+const DRAFT_KEY="loadout.draft",DRAFT_TTL=30*60*1000;
+const draftDirty=d=>!!d&&(!!d.id||d.selected.size>0||[d.name,d.client,d.responsible,d.start,d.end,d.notes].some(v=>String(v||"").trim()));
+const draftSig=d=>JSON.stringify({...d,touched:0,avail:null,step:0,q:"",group:"",sub:"",selected:[...d.selected],original:[...d.original]});
+const draftExpired=d=>!!d&&Date.now()-(d.touched||0)>DRAFT_TTL;
+let lastDraftSig="";
+function saveDraft(){
+  if(D){const sig=draftSig(D);if(sig!==lastDraftSig){lastDraftSig=sig;D.touched=Date.now()}}
+  try{if(!draftDirty(D))localStorage.removeItem(DRAFT_KEY);else localStorage.setItem(DRAFT_KEY,JSON.stringify({...D,avail:null,selected:[...D.selected],original:[...D.original]}))}catch(_){}
+}
+function restoreDraft(){
+  try{
+    const v=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");if(!v||typeof v!=="object")return;
+    if(draftExpired(v)){localStorage.removeItem(DRAFT_KEY);return}
+    D={...newDraft(),...v,step:v.equipOnly?2:1,avail:null,selected:new Set(v.selected||[]),original:new Set(v.original||[]),acc:v.acc&&typeof v.acc==="object"?v.acc:{}};lastDraftSig=draftSig(D);
+  }catch(_){}
+}
+// Drops a stale draft. An edit draft is also dropped if someone else checked out, cancelled, or otherwise changed that project's status.
+function checkDraft(){
+  if(D&&route().name!=="book"&&draftExpired(D)){D=null;saveDraft();return}
+  if(!D||!D.id||!S.loaded)return;
+  const p=projectById.get(D.id);
+  if(!p||p.status!==D.status){D=null;saveDraft();toast("That project changed since you started editing it, so your unsaved edits were cleared.",true)}
+}
+function draftNotice(){
+  if(!draftDirty(D))return"";
+  return `<div class="notice">Your ${D.id?"changes are":"booking is"} kept if you leave this page. <button class="link" data-a="discardDraft">${D.id?"Discard changes":"Start over"}</button></div>`;
+}
+// Booking dates are typed as DD/MM/YYYY. D.start and D.end stay ISO (YYYY-MM-DD) for the database.
+// A transparent native date input sits over the calendar icon, so tapping it opens the phone's date picker.
+const dmy=iso=>iso?iso.slice(8,10)+"/"+iso.slice(5,7)+"/"+iso.slice(0,4):"";
+function dmyToIso(s){
+  const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s);if(!m)return"";
+  const [d,mo,y]=[+m[1],+m[2],+m[3]],dt=new Date(Date.UTC(y,mo-1,d));
+  return dt.getUTCFullYear()===y&&dt.getUTCMonth()===mo-1&&dt.getUTCDate()===d?m[3]+"-"+m[2]+"-"+m[1]:"";
+}
+function maskDmy(v){const d=v.replace(/\D/g,"").slice(0,8);return d.length>4?d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4):d.length>2?d.slice(0,2)+"/"+d.slice(2):d}
+function dateField(key,label,iso,min){
+  return `<label class="f"><span>${label}</span><span class="datef"><input type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="DD/MM/YYYY" data-i="dd:${key}" value="${dmy(iso)}"><span class="calicon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><input type="date" class="calpick" tabindex="-1" aria-label="${label}: open calendar" data-i="dp:${key}" value="${esc(iso)}" ${min?`min="${min}"`:""}></span></label>`;
+}
+// Sets a booking date and keeps both inputs, the end date's minimum, and the end date itself in step.
+// Keys starting with "pi_" belong to the project page's info editor (PI); the rest to the booking draft (D).
+function setDraftDate(key,iso){
+  const pi=key.startsWith("pi_"),o=pi?PI:D,k=pi?key.slice(3):key,endKey=pi?"pi_end":"end";
+  if(!o)return;
+  o[k]=iso;
+  if(k==="start"&&iso){
+    const endPick=$(`[data-i="dp:${endKey}"]`);if(endPick)endPick.min=iso;
+    if(!o.end||o.end<iso){o.end=iso;const et=$(`[data-i="dd:${endKey}"]`),ep=$(`[data-i="dp:${endKey}"]`);if(et){et.value=dmy(iso);et.classList.remove("bad")}if(ep)ep.value=iso}
+  }
+  if(!pi)saveDraft();
+}
+function steps(){return `<div class="steps">${["Project","Equipment","Confirm"].map((s,i)=>`<div class="${D.step===i+1?"cur":""}">${s}</div>`).join("")}</div>`}
+// Equipment-only editing (from a project page): opens straight on the picker and saves from there.
+// For a project that is out, its out items are locked (they leave only through a return) and new picks are checked out at once.
+const isLocked=id=>!!(D&&Array.isArray(D.locked)&&D.locked.includes(id));
+const newPicks=()=>bookingIds().filter(i=>!isLocked(i));
+function footLabel(){
+  const n=bookingIds().length;
+  if(!D.equipOnly)return{t:"Review "+plural(n,"item"),ok:n>0};
+  if(D.status==="planned")return{t:"Save equipment · "+plural(n,"item"),ok:true};
+  const k=newPicks().length;return{t:k?`Add ${plural(k,"item")} · checked out now`:"Pick gear to add",ok:k>0};
+}
+function updateFoot(){const b=$("#pickNext");if(!b)return;const f=footLabel();b.disabled=!f.ok;b.textContent=f.t}
+let availLoading=false;
+function vBook(){
+  if(!D)D=newDraft();
+  if(D.step===2&&!D.avail){
+    // A restored draft has no availability yet: fetch it, then draw the picker.
+    if(!availLoading){availLoading=true;availability(D.start,D.end).then(s=>{if(D)D.avail=s}).catch(e=>toast(e.message,true)).finally(()=>{availLoading=false;render()})}
+    return head(D.equipOnly?"Edit equipment":"Book gear",D.name,D.id?"#project/"+D.id:"#home")+`<section><div class="empty">Checking what's free on these dates...</div></section>`;
+  }
+  const back=D.id?"#project/"+D.id:"#home",title=D.equipOnly?"Edit equipment":D.id?"Edit project":"Book gear";
+  if(D.step===1){
+    const t=todayIso();
+    return head(title,"",back)+steps()+`<section>${draftNotice()}
+     <label class="f"><span>Project name</span><input type="text" data-i="d:name" value="${esc(D.name)}"></label>
+     <label class="f"><span>Client</span><input type="text" data-i="d:client" value="${esc(D.client)}"></label>
+     <label class="f"><span>Your name</span><input type="text" data-i="d:responsible" value="${esc(D.responsible)}"></label>
+     <div class="two">${dateField("start","Start date",D.start,D.id?"":t)}${dateField("end","End date",D.end,D.start||(D.id?"":t))}</div>
+     <label class="f"><span>Notes (optional)</span><textarea data-i="d:notes">${esc(D.notes)}</textarea></label></section>
+     <div class="foot"><div><button class="btn primary" data-a="bookNext">${D.id&&D.status!=="planned"?"Save changes":"Choose equipment"}</button></div></div>`;
+  }
+  if(D.step===2){
+    const other=S.gear.filter(g=>!isCamera(g)&&!isLens(g));
+    const groups=["All",...new Set(other.map(g=>g.group))];
+    const subs=D.group==="All"?[]:["All",...new Set(other.filter(g=>g.group===D.group).map(g=>g.category))];
+    const n=bookingIds().length,anyCam=[...D.selected].some(i=>{const g=gearById.get(i);return g&&isCamera(g)}),anyLens=[...D.selected].some(i=>{const g=gearById.get(i);return g&&isLens(g)});
+    const f=footLabel(),lockedNote=D.equipOnly&&D.status!=="planned"?`<div class="notice">This project is out. Gear you add is checked out straight away. Items already out are locked here; to take one off the project, record its return.</div>`:"";
+    return head(title,(D.equipOnly?D.name+" · ":"")+dmy(D.start)+" to "+dmy(D.end),D.equipOnly?null:null)+(D.equipOnly?"":steps())+`<section>${lockedNote}
+     <h2>1 · Cameras</h2><div id="camlist">${unitList(isCamera,"No cameras in the inventory.")}</div></section>
+     <section><h2>2 · Lenses</h2>${anyCam||anyLens?`<div id="lenslist">${unitList(isLens,"No lenses in the inventory.")}</div>`:`<div class="empty">Pick a camera first and its lenses appear here. No camera on this shoot? Skip to other equipment below.</div>`}</section>
+     <section><h2>3 · Other equipment</h2>
+     <input type="search" data-i="pickq" placeholder="Search other equipment" aria-label="Search other equipment" value="${esc(D.q)}"><div class="spacer"></div>
+     <div class="chips">${groups.map(g=>`<button class="chip ${D.group===g?"on":""}" data-a="pickGroup" data-k="${esc(g)}">${esc(g)}</button>`).join("")}</div>
+     ${subs.length?`<div class="chips">${subs.map(g=>`<button class="chip ${D.sub===g?"on":""}" data-a="pickSub" data-k="${esc(g)}">${esc(g)}</button>`).join("")}</div>`:""}
+     <div id="picklist">${pickList()}</div></section>
+     <div class="foot"><div class="btn-row"><button class="btn" style="flex:0 0 100px;min-width:0" data-a="${D.equipOnly?"equipCancel":"bookBack"}">${D.equipOnly?"Cancel":"Back"}</button><button class="btn primary" id="pickNext" data-a="${D.equipOnly?"equipSave":"bookConfirm"}" ${f.ok?"":"disabled"}>${f.t}</button></div></div>`;
+  }
+  const items=bookingIds().map(i=>gearById.get(i)).filter(Boolean).sort(gearOrder);
+  return head(title,"",null)+steps()+`<section><dl class="dl"><dt>Project</dt><dd>${esc(D.name)}</dd><dt>Client</dt><dd>${esc(D.client)}</dd><dt>Responsible</dt><dd>${esc(D.responsible)}</dd><dt>Dates</dt><dd>${dmy(D.start)} to ${dmy(D.end)}</dd></dl></section>
+   <section><h2>${plural(items.length,"item")}</h2>${grouped(items,g=>g,g=>`<div class="row"><div class="main"><div class="t">${esc(g.name)}</div><div class="m">${itemMeta(g)}</div></div></div>`)}</section>
+   <div class="foot"><div class="btn-row"><button class="btn" style="flex:0 0 100px;min-width:0" data-a="bookBack">Back</button><button class="btn" data-a="bookSave" data-k="0">${D.id?"Save changes":"Reserve"}</button><button class="btn primary" data-a="bookSave" data-k="1">${D.id?"Save and check out":"Reserve and check out"}</button></div></div>`;
+}
+// An item can be picked if it's free, or if this project already holds it and nothing else clashes on the new dates.
+const canPick=g=>D.avail.has(g.id)||(!!D.id&&D.original.has(g.id)&&!blockedFor(g,D.start,D.end,D.id));
+function pickList(){
+  const q=norm(D.q);
+  const list=S.gear.filter(g=>g.condition!=="retired"&&!isCamera(g)&&!isLens(g)&&(D.group==="All"||g.group===D.group)&&(D.sub==="All"||g.category===D.sub)&&(!q||norm(g.raw+" "+g.category+" "+g.group).includes(q)));
+  if(!list.length)return emptyBox("No items match your search.");
+  let h="",last=null;
+  for(const g of list){
+    if(g.category!==last){last=g.category;h+=`<div class="cat"><span>${esc(g.category)}</span></div>`}
+    const sel=D.selected.has(g.id),ok=sel||canPick(g),lk=isLocked(g.id);
+    h+=`<button class="row ${sel?"sel":""} ${ok?"":"off"}" ${ok&&!lk?`data-a="pickToggle" data-id="${g.id}"`:"disabled"} aria-pressed="${sel}"><span class="box">${sel?"&#10003;":""}</span><span class="main"><span class="t" style="display:block">${esc(g.name)}</span><span class="m" style="display:block">${lk?"Out on this project":ok?itemMeta(g):esc(whyBlocked(g,D.start,D.end,D.id))}</span></span>${lk?'<span class="tag blue">Out</span>':""}</button>`;
+  }
+  return h;
+}
+/* ---------- Step-by-step picker: cameras -> accessories, lenses -> ND filters ---------- */
+// Cameras and lenses are picked as individual units. Their accessories are counted with − / +, and the app
+// reserves that many specific free units of each model when the booking is reviewed (see allocate).
+const CAM_CATS=["Câmaras","Drone"],LENS_CATS=["Lentes"];
+const isCamera=g=>CAM_CATS.includes(g.category),isLens=g=>LENS_CATS.includes(g.category);
+const isND=g=>g.category==="Filtros"&&/\bND\d*\b|variable/i.test(g.model);
+const filterSize=g=>{const m=/(\d{2,3})\s*mm/i.exec(g.model);return m?+m[1]:null};
+const keepScroll=fn=>{const y=window.scrollY;fn();window.scrollTo(0,y)};
+// The accessory rows offered under one camera or lens: its gear_links, plus for a lens every ND filter model of its filter size.
+function accRows(g){
+  const rows=S.links.filter(l=>l.parent_model===g.model).map(l=>({model:l.child_model,label:l.label,def:l.default_qty,onlyWith:l.only_with_camera}));
+  if(isLens(g)){
+    const lf=S.lensFilters.get(g.model);
+    const nd=[];
+    if(lf)for(const mm of [...lf.filter_mm].sort((a,b)=>a-b)){
+      const nds=[...new Set(S.gear.filter(x=>isND(x)&&filterSize(x)===mm&&x.condition!=="retired").map(x=>x.model))].sort();
+      if(!nds.length)nd.push({model:null,label:`ND filter · ${mm}mm`,none:true});
+      nds.forEach(m=>nd.push({model:m,label:`ND filter · ${mm}mm`,def:0}));
+    }
+    rows.unshift(...nd);
+  }
+  return rows.filter(r=>r.none||S.gear.some(x=>x.model===r.model&&x.condition!=="retired"));
+}
+const pickedCameras=()=>[...D.selected].map(i=>gearById.get(i)).filter(g=>g&&isCamera(g));
+// Camera accessories always start at 0, so people add exactly what they take. Lens rows keep their defaults (the EF adapter).
+function accDefaults(g){
+  const m={},cams=pickedCameras();
+  for(const r of accRows(g)){
+    if(r.none)continue;
+    let q=isCamera(g)?0:(r.def||0);
+    if(q&&r.onlyWith&&!cams.some(c=>c.model.startsWith(r.onlyWith)))q=0;
+    m[r.model]=0;m[r.model]=Math.min(q,accMax(String(g.id),r.model,m));
+  }
+  return m;
+}
+// Free units of a model on the booking's dates (this project's own reserved units count as free), not picked one by one.
+const freeUnits=model=>S.gear.filter(g=>g.model===model&&g.condition==="ok"&&!D.selected.has(g.id)&&canPick(g));
+function accMax(pid,model,own){
+  let used=0;for(const [k,m] of Object.entries(D.acc))if(k!==String(pid))used+=m[model]||0;
+  return Math.max(0,freeUnits(model).length-used);
+}
+// Lowers counters that no longer fit after a date change. Returns how many units were cut.
+function clampAcc(){
+  let cut=0;
+  for(const [pid,m] of Object.entries(D.acc))for(const model of Object.keys(m)){const mx=accMax(pid,model);if(m[model]>mx){cut+=m[model]-mx;m[model]=mx}}
+  return cut;
+}
+// Turns counters into specific units: this project's own units first, then the rest by name.
+function allocate(){
+  const want=new Map();
+  for(const m of Object.values(D.acc))for(const [model,q] of Object.entries(m))if(q>0)want.set(model,(want.get(model)||0)+q);
+  const ids=[],short=[];
+  for(const [model,q] of want){
+    const c=freeUnits(model).sort((a,b)=>(D.original.has(b.id)-D.original.has(a.id))||a.name.localeCompare(b.name,undefined,{numeric:true}));
+    c.slice(0,q).forEach(g=>ids.push(g.id));if(c.length<q)short.push({model,need:q,got:c.length});
+  }
+  return{ids,short};
+}
+const bookingIds=()=>[...new Set([...D.selected,...allocate().ids])];
+// When editing or copying a project, accessories that belong to a picked camera or lens move from single picks into its counters.
+function absorbAccessories(){
+  const parents=[...D.selected].map(i=>gearById.get(i)).filter(g=>g&&(isCamera(g)||isLens(g))).sort((a,b)=>isCamera(b)-isCamera(a));
+  for(const p of parents){
+    const m={};
+    for(const r of accRows(p)){
+      if(r.none)continue;
+      const mine=[...D.selected].filter(i=>{const g=gearById.get(i);return g&&g.model===r.model&&!isCamera(g)&&!isLens(g)});
+      mine.forEach(i=>D.selected.delete(i));m[r.model]=mine.length;
+    }
+    D.acc[p.id]=m;
+  }
+}
+function accPanel(g){
+  const rows=accRows(g),m=D.acc[g.id]||{};if(!rows.length)return"";
+  const lf=isLens(g)?S.lensFilters.get(g.model):null;
+  return `<div class="acc">${lf&&lf.note?`<div class="accnote">${esc(lf.note)}</div>`:""}${rows.map(r=>{
+    if(r.none)return `<div class="accrow"><div class="main"><div class="t">${esc(r.label)}</div><div class="m">No ND filter of this size in the inventory.</div></div></div>`;
+    const q=m[r.model]||0,mx=accMax(String(g.id),r.model);
+    return `<div class="accrow ${q?"on":""}"><div class="main"><div class="t">${esc(r.label)}</div><div class="m">${esc(r.model)} · ${mx-q>0?`${mx-q} more free`:q?"no more free":"none free on these dates"}</div></div>
+      <div class="stepper"><button data-a="accStep" data-id="${g.id}" data-k="${esc(r.model)}" data-dir="-1" ${q?"":"disabled"} aria-label="One less ${esc(r.label)}">&minus;</button><span aria-live="polite">${q}</span><button data-a="accStep" data-id="${g.id}" data-k="${esc(r.model)}" data-dir="1" ${q<mx?"":"disabled"} aria-label="One more ${esc(r.label)}">+</button></div></div>`;
+  }).join("")}</div>`;
+}
+// Camera or lens units, grouped by category, each picked one by one; a picked unit shows its accessory panel underneath.
+// Cameras the team rarely uses are listed in their own section after the main cameras and drones.
+const OTHER_CAMERAS=["Canon EOS 60D","Fujifilm Instax Mini 8","GoPro Hero 11 Black","GoPro Hero 12 Black","Insta360 ONE X","Kodak PIXPRO SP360","Panasonic GH4","Ray-Ban Meta Glasses","Sony a7S II"];
+const unitSection=g=>isCamera(g)&&OTHER_CAMERAS.includes(g.model)?"Other cameras (less used)":g.category;
+function unitList(test,empty){
+  const all=S.gear.filter(g=>g.condition!=="retired"&&test(g));
+  const list=[...all.filter(g=>!OTHER_CAMERAS.includes(g.model)),...all.filter(g=>OTHER_CAMERAS.includes(g.model))];
+  if(!list.length)return emptyBox(empty);
+  // The less-used section is collapsed by default and opens when tapped. While closed, cameras picked from it stay visible.
+  const others=list.filter(g=>OTHER_CAMERAS.includes(g.model)),otherOpen=!!D.showOther;
+  let h="",last=null;
+  for(const g of list){
+    const sec=unitSection(g),isOther=OTHER_CAMERAS.includes(g.model)&&isCamera(g);
+    if(sec!==last){
+      last=sec;
+      h+=isOther?`<button class="cat cattoggle" data-a="toggleOther" aria-expanded="${otherOpen}"><span>${esc(sec)} · ${others.length}</span><span aria-hidden="true">${otherOpen?"Hide ▲":"Show ▼"}</span></button>`:`<div class="cat"><span>${esc(sec)}</span></div>`;
+    }
+    if(isOther&&!otherOpen&&!D.selected.has(g.id))continue;
+    const sel=D.selected.has(g.id),ok=sel||canPick(g),lk=isLocked(g.id);
+    h+=`<button class="row ${sel?"sel":""} ${ok?"":"off"}" ${ok&&!lk?`data-a="pickToggle" data-id="${g.id}"`:"disabled"} aria-pressed="${sel}"><span class="box">${sel?"&#10003;":""}</span><span class="main"><span class="t" style="display:block">${esc(g.name)}</span><span class="m" style="display:block">${lk?"Out on this project":ok?itemMeta(g):esc(whyBlocked(g,D.start,D.end,D.id))}</span></span>${lk?'<span class="tag blue">Out</span>':""}</button>${sel?accPanel(g):""}`;
+  }
+  return h;
+}
+async function saveBooking(checkout){
+  // One database call: the project and all its gear are saved together, or nothing is.
+  const pid=await api("rpc/save_booking",{method:"POST",body:{p_project_id:D.id,p_name:D.name.trim(),p_client:D.client.trim(),p_responsible_name:D.responsible.trim(),p_start_date:D.start,p_end_date:D.end,p_notes:D.notes.trim()||null,p_gear_ids:bookingIds()}});
+  await load();const wasEdit=!!D.id;D=null;
+  toast(wasEdit?"Changes saved.":"Reservation saved.");
+  location.hash=checkout?"#checkout/"+pid:"#project/"+pid;
+}
+
+/* ---------- Booking order ---------- */
+// Everywhere gear is listed for a project (review, project page, check-out, return), it follows the booking page:
+// cameras, drones, less-used cameras, lenses, then everything else by category. Each part gets a small heading.
+const catRank=g=>{const i=S.categories.findIndex(c=>c.id===g.category_id);return i<0?99:i};
+function bookSection(g){
+  if(isCamera(g))return OTHER_CAMERAS.includes(g.model)?[2,"Other cameras"]:g.category==="Drone"?[1,"Drones"]:[0,"Cameras"];
+  if(isLens(g))return[3,"Lenses"];
+  return[10+catRank(g),g.category];
+}
+const gearOrder=(a,b)=>bookSection(a)[0]-bookSection(b)[0]||S.gear.indexOf(a)-S.gear.indexOf(b);
+const orderRows=rows=>[...rows].sort((a,b)=>{const ga=gearById.get(a.gear_id),gb=gearById.get(b.gear_id);return ga&&gb?gearOrder(ga,gb):0});
+function grouped(items,getGear,rowHtml){
+  let h="",last=null;
+  for(const it of items){const g=getGear(it),sec=g?bookSection(g)[1]:"Other";if(sec!==last){last=sec;h+=`<div class="cat"><span>${esc(sec)}</span></div>`}h+=rowHtml(it)}
+  return h;
+}
+
+// Puts each accessory under the camera or lens it belongs to: anything that camera or lens offers in the picker
+// (gear_links, or an ND filter of the lens's size). With two cameras of the same model, their accessories are shared out evenly.
+// Returns the camera/lens groups in booking order, plus everything that belongs to no camera or lens.
+function nestRows(rows){
+  const gOf=r=>gearById.get(r.gear_id);
+  const parents=orderRows(rows.filter(r=>{const g=gOf(r);return g&&(isCamera(g)||isLens(g))}));
+  const kids=new Map(parents.map(p=>[p,[]])),used=new Set(parents);
+  const offers=new Map(parents.map(p=>[p,new Set(accRows(gOf(p)).filter(x=>!x.none).map(x=>x.model))]));
+  const countOf=(p,model)=>kids.get(p).filter(k=>gOf(k).model===model).length;
+  for(const r of orderRows(rows)){
+    if(used.has(r))continue;
+    const g=gOf(r);if(!g)continue;
+    const cands=parents.filter(p=>offers.get(p).has(g.model));
+    if(!cands.length)continue;
+    const best=cands.reduce((a,b)=>countOf(b,g.model)<countOf(a,g.model)?b:a);
+    kids.get(best).push(r);used.add(r);
+  }
+  return{groups:parents.map(p=>({parent:p,kids:kids.get(p)})),rest:orderRows(rows.filter(r=>!used.has(r)))};
+}
+// Renders nested groups: section heading, the camera or lens row, its accessories indented under an amber line, then the rest by category.
+function nestedList(rows,rowHtml){
+  const {groups,rest}=nestRows(rows);
+  let h="",last=null;
+  for(const {parent,kids} of groups){
+    const sec=bookSection(gearById.get(parent.gear_id))[1];
+    if(sec!==last){last=sec;h+=`<div class="cat"><span>${esc(sec)}</span></div>`}
+    h+=rowHtml(parent,false)+(kids.length?`<div class="acc nest">${kids.map(k=>rowHtml(k,true)).join("")}</div>`:"");
+  }
+  if(rest.length)h+=(groups.length?`<div class="cat"><span>Other equipment</span></div>`:"")+grouped(rest,r=>gearById.get(r.gear_id),r=>rowHtml(r,false));
+  return h;
+}
+
+/* ---------- Projects ---------- */
+let projTab="active";
+function vProjects(){
+  const tabs=[["active","Active"],["past","Past"]];
+  const active=p=>["planned","out","partially_returned"].includes(p.status);
+  const list=S.projects.filter(p=>projTab==="active"?active(p):!active(p));
+  return head("Projects","","#home")+`<section><div class="chips">${tabs.map(([k,l])=>`<button class="chip ${projTab===k?"on":""}" data-a="projTab" data-k="${k}">${l}</button>`).join("")}</div>${list.map(p=>projectRow(p)).join("")||emptyBox("No projects here yet.","#book","Book gear")}</section>`;
+}
+// Inline editor for a project's info on its page: {id, name, client, responsible, start, end, notes}.
+let PI=null;
+const isActive=p=>["planned","out","partially_returned"].includes(p.status);
+function infoSection(p){
+  const active=isActive(p);
+  if(PI&&PI.id===p.id){
+    return `<section><div class="shead"><h2>Project info</h2></div>
+     <label class="f"><span>Project name</span><input type="text" data-i="pi:name" value="${esc(PI.name)}"></label>
+     <label class="f"><span>Client</span><input type="text" data-i="pi:client" value="${esc(PI.client)}"></label>
+     <label class="f"><span>Responsible</span><input type="text" data-i="pi:responsible" value="${esc(PI.responsible)}"></label>
+     ${active?`<div class="two">${dateField("pi_start","Start date",PI.start,"")}${dateField("pi_end","Return date",PI.end,PI.start)}</div>`:`<div class="sub" style="margin-bottom:14px">Dates can't change once a project is ${p.status==="cancelled"?"cancelled":"returned"}.</div>`}
+     <label class="f"><span>Notes (optional)</span><textarea data-i="pi:notes">${esc(PI.notes)}</textarea></label>
+     <div class="btn-row"><button class="btn" data-a="infoCancel">Cancel</button><button class="btn primary" data-a="infoSave">Save project info</button></div></section>`;
+  }
+  return `<section><div class="shead"><h2>Project info</h2><button class="btn small" data-a="editInfo" data-id="${p.id}">Edit</button></div>
+   <dl class="dl"><dt>Client</dt><dd>${esc(p.client)}</dd><dt>Responsible</dt><dd>${esc(p.responsible_name)}</dd><dt>Dates</dt><dd>${dmy(p.start_date)} → ${dmy(p.end_date)}</dd>${p.notes?`<dt>Notes</dt><dd>${esc(p.notes)}</dd>`:""}</dl></section>`;
+}
+function vProject(id){
+  const p=projectById.get(id);if(!p)return head("Project not found","","#projects");
+  const active=isActive(p),out=p.status==="out"||p.status==="partially_returned";
+  const rows=orderRows(rowsOf(id).filter(r=>r.status!=="cancelled"||p.status==="cancelled"));
+  const nOut=rows.filter(r=>r.status==="out").length,nRes=rows.filter(r=>r.status==="reserved").length;
+  const days=Math.round((toDate(p.end_date)-toDate(p.start_date))/864e5)+1;
+  // One check-out time for the whole project is shown once in the header, not on every item.
+  const outTimes=[...new Set(rows.filter(r=>r.checked_out_at).map(r=>fmtTime(r.checked_out_at)))];
+  const oneTime=outTimes.length===1;
+  let primary="";
+  if(p.status==="planned"&&nRes)primary=`<a class="btn primary" href="#checkout/${id}">Check out ${plural(nRes,"item")}</a>`;
+  if(out)primary=`<a class="btn light" href="#return/${id}">Record return · ${plural(nOut,"item")} out</a>`;
+  const row=(r,child)=>{const g=gearById.get(r.gear_id);return `<a class="row compact ${child?"child":""}" href="#item/${r.gear_id}"><div class="main"><div class="t">${esc(g?g.name:"Item "+r.gear_id)}</div><div class="m">${g?itemMeta(g):""}${r.checked_out_at&&!oneTime?"<br>Out "+fmtTime(r.checked_out_at):""}${r.returned_at?"<br>Back "+fmtTime(r.returned_at):""}${noteLines(r)}</div></div>${ROW_TAG[r.status]||""}</a>`};
+  return head(p.name,p.client,"#projects")+`<section><div class="psum">
+     <div class="psum-row">${statusTag(p)}<span>${dmy(p.start_date)} → ${dmy(p.end_date)} · ${plural(days,"day")}</span></div>
+     ${primary}</div></section>
+   ${infoSection(p)}
+   <section><div class="shead"><h2>Equipment · ${plural(rows.length,"item")}</h2>${active?`<button class="btn small" data-a="editEquip" data-id="${id}">${out?"Add gear":"Edit"}</button>`:""}</div>
+     ${oneTime&&out?`<div class="sub" style="margin:-4px 0 10px">Checked out ${outTimes[0]}</div>`:""}
+     ${nestedList(rows,row)||emptyBox("No gear on this project.")}</section>
+   <section class="more"><h2>More</h2>
+     ${rows.length?`<button class="btn" data-a="bookAgain" data-id="${id}">Book again with this gear</button>`:""}
+     ${p.status==="planned"?`<button class="btn danger" data-a="cancelProject" data-id="${id}">Cancel project</button>`:""}
+     ${out?`<div class="sub">To delete this project, record its return first.</div>`:`<button class="btn danger" data-a="deleteProject" data-id="${id}">Delete project</button>`}</section>`;
+}
+function selector(title,statuses,base,empty){
+  const list=S.projects.filter(p=>statuses.includes(p.status)).sort((a,b)=>a.start_date.localeCompare(b.start_date));
+  return head(title)+`<section>${list.map(p=>projectRow(p,base+p.id)).join("")||emptyBox(empty,"#book","Book gear")}</section>`;
+}
+
+/* ---------- Item notes (check-out and return) ---------- */
+// A short note on one item, such as "battery at 40%". Hidden behind "+ Add note" until opened or filled in.
+function noteField(kind,gearId,note,open,name,placeholder){
+  if(!open&&!note)return `<button class="addnote" data-a="openNote" data-k="${kind}" data-id="${gearId}">+ Add note</button>`;
+  return `<input type="text" class="itemnote" data-i="${kind}:${gearId}" aria-label="Note for ${esc(name)}" placeholder="${esc(placeholder||"Note, e.g. battery at 40%")}" value="${esc(note||"")}" maxlength="300">`;
+}
+const noteLines=r=>(r.checkout_note?`<br>Out note: ${esc(r.checkout_note)}`:"")+(r.return_note?`<br>Return note: ${esc(r.return_note)}`:"");
+
+/* ---------- Check out ---------- */
+let CO=null;
+function vCheckout(id){
+  const p=projectById.get(id);if(!p)return head("Project not found","","#checkout");
+  if(p.status!=="planned")return head("Already checked out",p.name,"#project/"+id);
+  if(!CO||CO.id!==id)CO={id,checked:new Set(),notes:new Map(),open:new Set()};
+  const rows=orderRows(rowsOf(id).filter(r=>r.status==="reserved"));
+  const n=rows.length,done=rows.filter(r=>CO.checked.has(r.gear_id)).length;
+  const items=nestedList(rows,(r,child)=>{
+    const g=gearById.get(r.gear_id),on=CO.checked.has(r.gear_id);
+    const out=S.rows.find(x=>x.gear_id===r.gear_id&&x.status==="out"&&x.project_id!==id);
+    const block=g.condition!=="ok"?COND[g.condition]:out?"Still out on "+(projectById.get(out.project_id)||{}).name:null;
+    return `<div class="row ${child?"child":""} ${on?"on":""} ${block?"off":""}"><button style="display:flex;flex:1;gap:12px;align-items:center;min-width:0" ${block?"disabled":`data-a="coToggle" data-id="${r.gear_id}"`} aria-pressed="${on}"><span class="box">${on?"&#10003;":""}</span><span class="main"><span class="t" style="display:block">${esc(g.name)}</span><span class="m" style="display:block">${block?esc(block):child?esc(g.category):itemMeta(g)}</span></span></button><button class="btn small" data-a="coRemove" data-id="${r.gear_id}">Not taking</button></div>${noteField("con",r.gear_id,CO.notes.get(r.gear_id),CO.open.has(r.gear_id),g.name)}`;
+  });
+  return head(p.name,p.client+" · Return by "+fmt(p.end_date),"#project/"+id)+`<section><div class="sub">Verified ${done} of ${n}</div><div class="bar"><i style="width:${n?done/n*100:0}%"></i></div></section>
+  <section><div class="notice">Physically check each item before ticking it.</div>${items||emptyBox("This project has no gear to check out.")}</section>
+  <div class="foot"><div><button class="btn primary" data-a="coConfirm" ${n&&done===n?"":"disabled"}>${n&&done===n?"Check out "+plural(n,"item"):"Verify all items to continue"}</button></div></div>`;
+}
+
+/* ---------- Return ---------- */
+let RET=null;
+function vReturn(id){
+  const p=projectById.get(id);if(!p)return head("Project not found","","#return");
+  if(p.status!=="out"&&p.status!=="partially_returned")return head("Nothing to return",p.name,"#project/"+id);
+  if(!RET||RET.id!==id){[...PH.keys()].filter(k=>k.startsWith("ret:")).forEach(clearPhotos);RET={id,marks:new Map(),notes:new Map(),open:new Set(),by:p.responsible_name}}
+  const rows=orderRows(rowsOf(id).filter(r=>r.status==="out"));
+  const n=rows.length,done=rows.filter(r=>RET.marks.has(r.gear_id)).length;
+  const items=nestedList(rows,(r,child)=>{
+    const g=gearById.get(r.gear_id),m=RET.marks.get(r.gear_id)||{};
+    const b=(k,l)=>`<button class="${k} ${m.o===k?"cur":""}" data-a="retMark" data-id="${r.gear_id}" data-k="${k}" aria-pressed="${m.o===k}">${l}</button>`;
+    return `<div class="retitem ${child?"child":""}"><div class="t" style="font-weight:600">${esc(g.name)}</div><div class="sub">${child?esc(g.category):itemMeta(g)}</div><div class="outcomes">${b("returned","Returned")}${b("damaged","Damaged")}${b("missing","Missing")}</div>${m.o==="damaged"||m.o==="missing"?`<textarea data-i="ret:${r.gear_id}" aria-label="What happened to ${esc(g.name)}" placeholder="${m.o==="damaged"?"What is damaged?":"Where was it last seen?"}">${esc(RET.notes.get(r.gear_id)||"")}</textarea>${photoPicker("ret:"+r.gear_id)}`:noteField("ret",r.gear_id,RET.notes.get(r.gear_id),RET.open.has(r.gear_id),g.name)}</div>`;
+  });
+  const left=n-done;
+  return head(p.name,p.client+" · Due "+fmt(p.end_date),"#project/"+id)+`<section><div class="sub">Recorded ${done} of ${n}</div><div class="bar"><i style="width:${n?done/n*100:0}%"></i></div></section>
+  <section><button class="btn" data-a="retAll">Mark all as returned</button><div class="spacer"></div>${items}
+  <label class="f"><span>Your name</span><input type="text" data-i="retby" value="${esc(RET.by)}"></label></section>
+  <div class="foot"><div><button class="btn light" data-a="retSave" ${done?"":"disabled"}>${!done?"Record at least one item":left?`Save ${done}, leave ${left} still out`:"Confirm return"}</button></div></div>`;
+}
+async function saveReturn(){
+  const id=RET.id,rows=rowsOf(id).filter(r=>r.status==="out");
+  const items=rows.filter(r=>RET.marks.has(r.gear_id)).map(r=>({gear_id:r.gear_id,outcome:RET.marks.get(r.gear_id).o,note:RET.notes.get(r.gear_id)||"",photos:[]}));
+  // Photos only go with damaged or missing items. They're uploaded first; if the save then fails, they're cleaned up after 6 months.
+  for(const it of items)if(it.outcome!=="returned")it.photos=await uploadPhotos("ret:"+it.gear_id,it.gear_id);
+  // One database call: statuses, issue reports, and the project status are saved together, or nothing is.
+  const left=await api("rpc/save_return",{method:"POST",body:{p_project_id:id,p_items:items,p_reported_by:RET.by.trim()||null}});
+  items.forEach(it=>clearPhotos("ret:"+it.gear_id));
+  await load();RET=null;toast(left?plural(left,"item")+" still out.":"Return confirmed.");location.hash="#project/"+id;
+}
+
+/* ---------- System check ---------- */
+let CHECK=null;
+async function probe(fn,body){
+  try{await api("rpc/"+fn,{method:"POST",body})}catch(e){if(e.code==="P0002")return"Installed";throw e}
+  return"Installed";
+}
+async function runCheck(){
+  const tests=[
+    ["Database connection",async()=>{await api("categories?select=id&limit=1");return"Connected"}],
+    ["Gear table",async()=>{const r=await api("gear?select=id,category_id,condition");return plural(r.length,"item")}],
+    ["Categories table",async()=>{const r=await api("categories?select=id");return plural(r.length,"category").replace("categorys","categories")}],
+    ["Projects table",async()=>{const r=await api("projects?select=id,responsible_name");return plural(r.length,"project")}],
+    ["Reservations table",async()=>{const r=await api("project_gear?select=project_id,status");return plural(r.length,"row")}],
+    ["Issues table",async()=>{const r=await api("issue_reports?select=id");return plural(r.length,"report")}],
+    ["Availability lookup",async()=>{const t=todayIso();const s=await availability(t,t);return s.size+" free today"}],
+    // These call the save functions with a project that doesn't exist, so they stop before changing anything.
+    ["Booking save",()=>probe("save_booking",{p_project_id:-1,p_name:"x",p_client:"x",p_responsible_name:"x",p_start_date:todayIso(),p_end_date:todayIso(),p_notes:null,p_gear_ids:[]})],
+    ["Return save",()=>probe("save_return",{p_project_id:-1,p_items:[],p_reported_by:null})],
+    ["Check-out save",()=>probe("save_checkout",{p_project_id:-1,p_notes:[]})],
+    ["Add gear to an out project",()=>probe("add_project_gear",{p_project_id:-1,p_gear_ids:[]})],
+    ["Delete project",()=>probe("delete_project",{p_project_id:-1})],
+    ["Photo storage",async()=>{await api("rpc/expired_issue_photos",{method:"POST",body:{}});const r=await fetch(SUPABASE_URL+"/storage/v1/object/list/"+PHOTO_BUCKET,{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({prefix:"",limit:1})});if(!r.ok){const e=await r.json().catch(()=>({}));throw new AppError("The photo folder isn't set up: "+(e.message||e.error||r.status))}return"Installed"}],
+    ["Item notes",async()=>{await api("project_gear?select=checkout_note,return_note&limit=1");return"Installed"}],
+  ];
+  CHECK=tests.map(t=>({name:t[0],state:"running",text:"Checking..."}));render();
+  for(let i=0;i<tests.length;i++){
+    try{CHECK[i].text=await tests[i][1]();CHECK[i].state="pass"}catch(e){CHECK[i].text=e.message;CHECK[i].state="fail"}
+    if(route().name==="check")render();
+  }
+}
+function vCheck(){
+  if(!CHECK){setTimeout(runCheck,0);return head("System check","","#home")}
+  return head("System check","This only reads data and changes nothing.","#home")+`<section>${CHECK.map(c=>`<div class="check"><span>${esc(c.name)}<br><span class="sub">${esc(c.text)}</span></span><span class="tag ${c.state==="pass"?"green":c.state==="fail"?"red":""}">${c.state==="pass"?"Pass":c.state==="fail"?"Fail":"Wait"}</span></div>`).join("")}<div class="spacer"></div><button class="btn" data-a="recheck">Run again</button></section>`;
+}
+
+/* ---------- Actions ---------- */
+const A={
+  catFilter:d=>{cat.filter=d.k;render()},catGroup:d=>{cat.group=d.k;render()},
+  addItem:()=>run(async()=>{
+    const name=$("#addName").value.trim();if(!name)return toast("Enter a name for the item.",true);
+    const [g]=await api("gear",{method:"POST",body:{name,category_id:+$("#addCat").value,notes:$("#addNotes").value.trim()||null},prefer:"return=representation"});
+    await load();toast("Item added.");location.hash="#item/"+g.id;
+  }),
+  setCond:d=>run(async()=>{await api("gear?id=eq."+d.id,{method:"PATCH",body:{condition:d.k}});await load();toast("Condition changed to "+COND[d.k]+".");render()}),
+  reportItem:d=>run(async()=>{
+    const key="iss:"+d.id,photo_urls=await uploadPhotos(key,+d.id);
+    await api("issue_reports",{method:"POST",body:{gear_id:+d.id,type:$("#issType").value,description:$("#issDesc").value.trim()||null,reported_by:$("#issName").value.trim()||null,photo_urls}});
+    clearPhotos(key);await load();toast("Issue reported.");render();
+  }),
+  resolve:d=>run(async()=>{
+    const i=S.issues.find(x=>x.id===+d.id);
+    await api("issue_reports?id=eq."+d.id,{method:"PATCH",body:{resolved_at:new Date().toISOString()}});
+    const others=openIssues().some(x=>x.gear_id===i.gear_id&&x.id!==i.id);
+    if(!others||d.k!=="ok")await api("gear?id=eq."+i.gear_id,{method:"PATCH",body:{condition:d.k}});
+    await load();toast(others&&d.k==="ok"?"Issue resolved. Another issue is still open on this item.":"Issue resolved.");render();
+  }),
+  toggleOther:()=>{D.showOther=!D.showOther;keepScroll(render)},
+  accStep:d=>{const [pid,model]=[d.id,d.k],m=D.acc[pid];if(!m)return;const cur=m[model]||0,next=cur+(+d.dir);if(next<0||next>accMax(pid,model))return;m[model]=next;keepScroll(render);saveDraft()},
+  bookNext:()=>run(async()=>{
+    if(!D.name.trim()||!D.client.trim()||!D.responsible.trim())return toast("Fill in project name, client, and your name.",true);
+    if(!D.start||!D.end)return toast("Enter both dates as DD/MM/YYYY, for example "+dmy(todayIso())+".",true);
+    if(!D.id&&D.start<todayIso())return toast("The start date can't be in the past.",true);
+    if(D.end<D.start)return toast("The end date can't be before the start date.",true);
+    if(D.id&&D.status!=="planned"){
+      await api("projects?id=eq."+D.id,{method:"PATCH",body:{name:D.name.trim(),client:D.client.trim(),responsible_name:D.responsible.trim(),start_date:D.start,end_date:D.end,notes:D.notes.trim()||null}});
+      const id=D.id;await load();D=null;toast("Changes saved.");location.hash="#project/"+id;return;
+    }
+    D.avail=await availability(D.start,D.end);
+    const lost=[...D.selected].filter(i=>{const g=gearById.get(i);return !g||!canPick(g)});lost.forEach(i=>D.selected.delete(i));
+    lost.forEach(i=>delete D.acc[i]);
+    const cut=clampAcc();
+    if(lost.length||cut)toast([lost.length?plural(lost.length,"item")+" removed":"",cut?cut+(cut===1?" accessory":" accessories")+" reduced":""].filter(Boolean).join(" and ")+" because they aren't free on those dates.",true);
+    D.step=2;render();window.scrollTo(0,0);
+  }),
+  bookBack:()=>{D.step--;render();window.scrollTo(0,0)},
+  bookConfirm:()=>{const a=allocate();if(a.short.length)return toast("Not enough free on these dates: "+a.short.map(x=>x.model).join(", ")+". Lower those counters.",true);D.step=3;render();window.scrollTo(0,0)},
+  bookSave:d=>run(()=>saveBooking(d.k==="1")),
+  pickGroup:d=>{D.group=d.k;D.sub="All";render()},pickSub:d=>{D.sub=d.k;render()},
+  pickToggle:d=>{
+    const id=+d.id,g=gearById.get(id),on=!D.selected.has(id);
+    if(isLocked(id))return toast("This item is already out. Record its return to take it off the project.",true);
+    on?D.selected.add(id):D.selected.delete(id);
+    if(g&&(isCamera(g)||isLens(g))){
+      // Picking a camera or lens adds its accessories with their default counts; un-picking removes them.
+      if(on)D.acc[id]=accDefaults(g);else delete D.acc[id];
+      keepScroll(render);
+    }else{const y=window.scrollY;$("#picklist").innerHTML=pickList();window.scrollTo(0,y);updateFoot()}
+    saveDraft();
+  },
+  projTab:d=>{projTab=d.k;render()},
+  // Starts a new booking with the same name, client, and gear. Dates, "your name", and notes are left for the person booking.
+  // Items that have been retired are skipped; items not free on the new dates are dropped at the equipment step, with a message.
+  bookAgain:d=>{
+    const p=projectById.get(+d.id);if(!p)return;
+    if(draftDirty(D)&&!confirm("You have an unsaved booking. Replace it with a copy of this project?"))return;
+    const keep=p.status==="cancelled"?()=>true:r=>r.status!=="cancelled";
+    const ids=rowsOf(p.id).filter(keep).map(r=>r.gear_id).filter(i=>{const g=gearById.get(i);return g&&g.condition!=="retired"});
+    D={...newDraft(),name:p.name,client:p.client,selected:new Set(ids)};absorbAccessories();saveDraft();
+    toast(`Copied ${plural(ids.length,"item")}. Pick new dates and add your name.`);
+    if(location.hash==="#book")render();else location.hash="#book";
+  },
+  discardDraft:d=>{
+    if(!confirm(D&&D.id?"Discard your unsaved changes to this project?":"Clear this booking and start over?"))return;
+    const id=D&&D.id;D=null;saveDraft();
+    // From Home, stay on Home; from the Book page, an edit goes back to its project.
+    if(id&&d.k!=="home")location.hash="#project/"+id;else{render();toast("Draft cleared.")}
+  },
+  editProject:d=>{
+    const p=projectById.get(+d.id),rows=rowsOf(p.id).filter(r=>r.status==="reserved").map(r=>r.gear_id);
+    if(D&&D.id===p.id){if(location.hash==="#book")render();else location.hash="#book";return}
+    if(draftDirty(D)&&!confirm("You have another unsaved booking. Replace it with this project's edits?"))return;
+    D={...newDraft(),id:p.id,name:p.name,client:p.client,responsible:p.responsible_name,start:p.start_date,end:p.end_date,notes:p.notes||"",status:p.status,selected:new Set(rows),original:new Set(rows)};absorbAccessories();
+    if(location.hash==="#book")render();else location.hash="#book";
+  },
+  editInfo:d=>{const p=projectById.get(+d.id);if(!p)return;PI={id:p.id,name:p.name,client:p.client,responsible:p.responsible_name,start:p.start_date,end:p.end_date,notes:p.notes||""};keepScroll(render)},
+  infoCancel:()=>{PI=null;keepScroll(render)},
+  infoSave:()=>run(async()=>{
+    const p=projectById.get(PI.id);
+    if(!PI.name.trim()||!PI.client.trim()||!PI.responsible.trim())return toast("Fill in project name, client, and responsible.",true);
+    const body={name:PI.name.trim(),client:PI.client.trim(),responsible_name:PI.responsible.trim(),notes:PI.notes.trim()||null};
+    if(isActive(p)){
+      if(!PI.start||!PI.end)return toast("Enter both dates as DD/MM/YYYY, for example "+dmy(todayIso())+".",true);
+      if(PI.end<PI.start)return toast("The return date can't be before the start date.",true);
+      body.start_date=PI.start;body.end_date=PI.end;
+    }
+    // One update; the database moves the project's open reservations with the dates, or refuses if that would double-book an item.
+    await api("projects?id=eq."+PI.id,{method:"PATCH",body});
+    PI=null;await load();toast("Project info saved.");keepScroll(render);
+  }),
+  editEquip:d=>run(async()=>{
+    const p=projectById.get(+d.id);if(!p)return;
+    if(draftDirty(D)&&D.id!==p.id&&!confirm("You have another unsaved booking. Replace it with this project's equipment?"))return;
+    const rows=rowsOf(p.id),planned=p.status==="planned";
+    const mine=rows.filter(r=>r.status===(planned?"reserved":"out")).map(r=>r.gear_id);
+    D={...newDraft(),id:p.id,name:p.name,client:p.client,responsible:p.responsible_name,start:p.start_date,end:p.end_date,notes:p.notes||"",status:p.status,
+       equipOnly:true,step:2,selected:new Set(mine),original:new Set(mine),locked:planned?[]:mine};
+    // Planned: accessories become counters again. Out: cameras and lenses already out get counters at 0, for adding more.
+    if(planned)absorbAccessories();
+    else for(const i of mine){const g=gearById.get(i);if(g&&(isCamera(g)||isLens(g)))D.acc[i]=Object.fromEntries(accRows(g).filter(r=>!r.none).map(r=>[r.model,0]))}
+    D.avail=await availability(D.start,D.end);saveDraft();
+    if(location.hash==="#book")render();else location.hash="#book";
+  }),
+  equipCancel:()=>{const id=D&&D.id;D=null;saveDraft();location.hash=id?"#project/"+id:"#home"},
+  equipSave:()=>run(async()=>{
+    const a=allocate();if(a.short.length)return toast("Not enough free on these dates: "+a.short.map(x=>x.model).join(", ")+". Lower those counters.",true);
+    if(D.status==="planned")return saveBooking(false);
+    const id=D.id,add=newPicks();
+    const n=await api("rpc/add_project_gear",{method:"POST",body:{p_project_id:id,p_gear_ids:add}});
+    await load();D=null;saveDraft();toast(plural(n,"item")+" added and checked out.");location.hash="#project/"+id;
+  }),
+  // Permanent: removes the project and its bookings. Issue reports stay on their items. Not allowed while gear is out.
+  deleteProject:d=>{
+    const p=projectById.get(+d.id);if(!p)return;
+    if(!confirm(`Delete "${p.name}" permanently?\n\nIts bookings are removed and this can't be undone. Issue reports stay on their items.${p.status==="planned"?"\n\nTo keep a record instead, use Cancel project.":""}`))return;
+    run(async()=>{const n=await api("rpc/delete_project",{method:"POST",body:{p_project_id:p.id}});if(D&&D.id===p.id){D=null;saveDraft()}await load();toast(`"${p.name}" deleted${n?" with "+plural(n,"booking"):""}.`);location.hash="#projects"});
+  },
+  cancelProject:d=>{if(!confirm("Cancel this project and release its gear?"))return;run(async()=>{
+    await api(`project_gear?project_id=eq.${d.id}&status=eq.reserved`,{method:"PATCH",body:{status:"cancelled"}});
+    await api("projects?id=eq."+d.id,{method:"PATCH",body:{status:"cancelled"}});await load();toast("Project cancelled.");render();
+  })},
+  coToggle:d=>{const i=+d.id;CO.checked.has(i)?CO.checked.delete(i):CO.checked.add(i);render()},
+  coRemove:d=>{
+    const g=gearById.get(+d.id);
+    if(!confirm(`Remove ${g?g.name:"this item"} from this project? It will be free for other bookings.`))return;
+    run(async()=>{await api(`project_gear?project_id=eq.${CO.id}&gear_id=eq.${d.id}&status=eq.reserved`,{method:"DELETE"});CO.checked.delete(+d.id);await load();toast("Item removed from this project.");render()});
+  },
+  coConfirm:()=>run(async()=>{
+    const id=CO.id,notes=[...CO.notes].filter(([,t])=>t.trim()).map(([gear_id,note])=>({gear_id,note}));
+    // One database call: item statuses, notes, and the project status are saved together, or nothing is.
+    const n=await api("rpc/save_checkout",{method:"POST",body:{p_project_id:id,p_notes:notes}});
+    await load();CO=null;toast(plural(n,"item")+" checked out.");location.hash="#project/"+id;
+  }),
+  retMark:d=>{const i=+d.id,c=RET.marks.get(i);if(c&&c.o===d.k)RET.marks.delete(i);else RET.marks.set(i,{o:d.k});const y=window.scrollY;render();window.scrollTo(0,y)},
+  retAll:()=>{rowsOf(RET.id).filter(r=>r.status==="out").forEach(r=>{if(!RET.marks.has(r.gear_id))RET.marks.set(r.gear_id,{o:"returned"})});const y=window.scrollY;render();window.scrollTo(0,y)},
+  photoRemove:d=>{const list=PH.get(d.k)||[],[p]=list.splice(+d.id,1);if(p)URL.revokeObjectURL(p.url);refreshPicker(d.k)},
+  openNote:d=>{const s=d.k==="con"?CO:RET;s.open.add(+d.id);const y=window.scrollY;render();window.scrollTo(0,y);const el=$(`[data-i="${d.k}:${d.id}"]`);if(el)el.focus({preventScroll:true})},
+  retSave:()=>run(saveReturn),
+  recheck:()=>{runCheck()},
+  retry:()=>boot(),
+};
+// Desktop browsers only open the calendar from their own small icon, so open it from anywhere on the hidden input.
+document.addEventListener("click",e=>{if(e.target.matches&&e.target.matches(".calpick")&&e.target.showPicker){try{e.target.showPicker()}catch(_){}}});
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(el&&!el.disabled&&A[el.dataset.a])A[el.dataset.a](el.dataset,el)});
+// Photos chosen in a picker: kept in memory with a preview until the report is saved.
+document.addEventListener("change",e=>{
+  const key=e.target.dataset&&e.target.dataset.photo;if(!key)return;
+  const list=PH.get(key)||[];
+  for(const f of e.target.files){if(list.length>=PHOTO_MAX){toast("Up to "+PHOTO_MAX+" photos per report.",true);break}if(f.type.startsWith("image/"))list.push({file:f,url:URL.createObjectURL(f)})}
+  PH.set(key,list);refreshPicker(key);
+});
+document.addEventListener("input",e=>{
+  const k=e.target.dataset.i;if(!k)return;const v=e.target.value;
+  if(k==="catq"){cat.q=v;$("#catlist").innerHTML=catalogList()}
+  else if(k==="pickq"){D.q=v;$("#picklist").innerHTML=pickList()}
+  else if(k.startsWith("d:")){D[k.slice(2)]=v;saveDraft()}
+  else if(k.startsWith("pi:")){if(PI)PI[k.slice(3)]=v}
+  else if(k.startsWith("dd:")){
+    const key=k.slice(3),masked=maskDmy(v);if(masked!==v)e.target.value=masked;
+    const iso=dmyToIso(masked);
+    e.target.classList.toggle("bad",masked.length===10&&!iso);
+    const pick=$(`[data-i="dp:${key}"]`);if(pick)pick.value=iso;
+    setDraftDate(key,iso);
+  }
+  else if(k.startsWith("dp:")){
+    const key=k.slice(3),t=$(`[data-i="dd:${key}"]`);if(t){t.value=dmy(v);t.classList.remove("bad")}
+    setDraftDate(key,v);
+  }
+  else if(k.startsWith("ret:"))RET.notes.set(+k.slice(4),v);
+  else if(k.startsWith("con:"))CO.notes.set(+k.slice(4),v);
+  else if(k==="retby")RET.by=v;
+});
+
+/* ---------- Routing ---------- */
+const ICON={
+  projects:'<rect x="5" y="4" width="14" height="17"/><path d="M9 4V2.5h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/>',
+  catalog:'<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>',
+  issues:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',
+};
+const NAV=[["home","Home",'<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>'],["book","Book",'<path d="M12 5v14M5 12h14"/>'],["checkout","Check Out",'<path d="M4 12.5l5 5L20 6.5"/>'],["return","Return",'<path d="M4 9v5h5"/><path d="M4.5 14A8 8 0 1 0 6 8"/>']];
+function route(){const [name="home",arg]=location.hash.slice(1).split("/");return{name:name||"home",id:arg&&/^\d+$/.test(arg)?+arg:null,arg}}
+function render(){
+  const {name,id,arg}=route();let html;
+  checkDraft();
+  const flow=(name==="book"&&D)||((name==="checkout"||name==="return")&&id);
+  if(S.error&&!S.loaded)html=`<div class="center"><h1>Connection failed</h1><p class="sub">${esc(S.error)}</p><button class="btn primary small" data-a="retry">Try again</button></div>`;
+  else if(!S.loaded)html='<div class="center"><span class="sub">Loading catalog...</span></div>';
+  else switch(name){
+    case"catalog":html=vCatalog();break;
+    case"add":html=vAdd();break;case"item":html=vItem(id);break;case"book":html=vBook();break;
+    case"projects":html=vProjects();break;case"project":html=vProject(id);break;
+    case"checkout":html=id?vCheckout(id):selector("Check out",["planned"],"#checkout/","No reservations are waiting to be checked out.");break;
+    case"return":html=id?vReturn(id):selector("Return",["out","partially_returned"],"#return/","No gear is out right now.");break;
+    case"issues":html=vIssues();break;case"check":html=vCheck();break;default:html=vHome();
+  }
+  $("#app").innerHTML=html;
+  document.body.classList.toggle("flow",!!((name==="book"&&S.loaded)||flow));
+  document.body.classList.toggle("onhome",name==="home");
+  // Pages opened from Home's buttons keep Home highlighted.
+  const cur=["catalog","item","add","projects","project","issues","check"].includes(name)?"home":name;
+  $("#nav").innerHTML=NAV.map(([k,l,p])=>`<a href="#${k}" class="${cur===k?"cur":""}" ${cur===k?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${l}</a>`).join("");
+  saveDraft();
+}
+addEventListener("hashchange",()=>{
+  const r=route();
+  if(r.name!=="project")PI=null;
+  // Coming back to a draft that was past step 1: refresh availability, since it may have changed meanwhile.
+  if(r.name==="book"&&D&&D.step>1&&D.start&&D.end){const d=D;availability(d.start,d.end).then(s=>{if(D!==d)return;d.avail=s;if(route().name==="book"&&d.step===2){const y=window.scrollY;render();window.scrollTo(0,y)}}).catch(()=>{})}
+  if(r.name==="check")CHECK=null;
+  render();window.scrollTo(0,0);
+});
+async function boot(){
+  S.error=null;if(!D)restoreDraft();render();
+  try{await load()}catch(e){S.error=e.message}
+  checkDraft();
+  render();
+  if(S.loaded)setTimeout(cleanupPhotos,4000);
+}
+async function poll(){
+  if(running||!S.loaded||document.hidden)return;
+  const n=route().name;
+  try{const changed=await load();if(changed&&["home","projects","issues","project"].includes(n)&&!document.activeElement.matches("input,textarea,select"))render()}catch(_){}
+}
+setInterval(poll,30000);addEventListener("focus",poll);
+boot();
+</script>
+</body>
+</html>
